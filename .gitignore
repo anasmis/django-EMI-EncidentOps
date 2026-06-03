@@ -16,13 +16,6 @@ db.sqlite3-journal
 /media/
 /staticfiles/
 
-# Secrets — NEVER commit
-.env
-*.env
-
-# Trained AI models (regenerated via `manage.py train_ai`)
-ai_classifier/models/*.joblib
-ai_classifier/models/metadata.json
 
 # OS / IDE
 .DS_Store

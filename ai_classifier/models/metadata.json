@@ -1,0 +1,19 @@
+{
+  "trained_at": "2026-06-03T09:06:28.663123Z",
+  "text_samples": 47,
+  "categories": [
+    "Base de données",
+    "Compte utilisateur",
+    "Logiciel",
+    "Matériel",
+    "Réseau",
+    "Serveur",
+    "Sécurité"
+  ],
+  "category_train_accuracy": 1.0,
+  "priority_train_accuracy": 1.0,
+  "dataset_available": true,
+  "dataset_rows": 1200,
+  "department_accuracy": 0.204,
+  "resolution_mae_hours": 17.79
+}
