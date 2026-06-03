@@ -1,0 +1,27 @@
+{% extends 'base_auth.html' %}
+{% block title %}Créer un compte — IncidentOps{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-slate-900">Créer un compte</h1>
+  <p class="mt-1 text-sm text-slate-500">Rejoignez la plateforme pour déclarer vos incidents.</p>
+</div>
+
+<form method="post" class="space-y-4">
+  {% csrf_token %}
+  <div class="grid grid-cols-2 gap-3">
+    {% include 'partials/_field.html' with field=form.first_name %}
+    {% include 'partials/_field.html' with field=form.last_name %}
+  </div>
+  {% include 'partials/_field.html' with field=form.username %}
+  {% include 'partials/_field.html' with field=form.email %}
+  {% include 'partials/_field.html' with field=form.department %}
+  {% include 'partials/_field.html' with field=form.password1 %}
+  {% include 'partials/_field.html' with field=form.password2 %}
+  <button type="submit" class="w-full rounded-lg bg-brand-600 py-2.5 font-semibold text-white shadow-sm hover:bg-brand-700 transition">Créer mon compte</button>
+</form>
+
+<p class="mt-6 text-center text-sm text-slate-500">
+  Déjà inscrit ?
+  <a href="{% url 'accounts:login' %}" class="font-semibold text-brand-600 hover:text-brand-700">Se connecter</a>
+</p>
+{% endblock %}

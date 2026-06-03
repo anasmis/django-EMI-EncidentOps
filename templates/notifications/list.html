@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block heading %}Notifications{% endblock %}
+{% block content %}
+<div class="mb-5 flex items-center justify-between">
+  <h2 class="text-xl font-bold text-slate-900">Notifications</h2>
+  <form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}
+    <button class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Tout marquer comme lu</button>
+  </form>
+</div>
+
+<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+  <div class="divide-y divide-slate-100">
+    {% for n in notifications %}
+    <a href="{% url 'notifications:open' n.pk %}" class="flex items-start gap-3 px-5 py-4 hover:bg-slate-50 {% if not n.is_read %}bg-brand-50/40{% endif %}">
+      <span class="mt-1 h-2 w-2 shrink-0 rounded-full {% if n.is_read %}bg-slate-300{% else %}bg-brand-500{% endif %}"></span>
+      <div class="flex-1">
+        <p class="text-sm font-semibold text-slate-800">{{ n.title }}</p>
+        <p class="text-sm text-slate-500">{{ n.body }}</p>
+      </div>
+      <span class="text-xs text-slate-400">{{ n.created_at|date:"d/m H:i" }}</span>
+    </a>
+    {% empty %}<div class="px-5 py-16 text-center text-sm text-slate-400">Aucune notification.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

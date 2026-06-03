@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block heading %}Base de connaissances{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <a href="{% url 'knowledge_base:list' %}" class="text-sm text-slate-500 hover:text-slate-700">&larr; Tous les articles</a>
+  <article class="mt-4 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div class="flex items-center gap-2">
+      {% if article.category %}<span class="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">{{ article.category.name }}</span>{% endif %}
+      <span class="text-xs text-slate-400">Mis à jour le {{ article.updated_at|date:"d/m/Y" }}</span>
+      {% if user.is_technician or user.is_manager %}<a href="{% url 'knowledge_base:edit' article.slug %}" class="ml-auto text-sm font-medium text-brand-600 hover:underline">Modifier</a>{% endif %}
+    </div>
+    <h1 class="mt-3 text-2xl font-bold text-slate-900">{{ article.title }}</h1>
+    {% if article.summary %}<p class="mt-2 text-slate-500">{{ article.summary }}</p>{% endif %}
+    <div class="prose prose-slate mt-6 max-w-none whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ article.content }}</div>
+  </article>
+</div>
+{% endblock %}

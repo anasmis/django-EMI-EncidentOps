@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Moteur IA{% endblock %}
+{% block heading %}Moteur de classification IA{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h2 class="text-xl font-bold text-slate-900">Moteur IA</h2>
+    <p class="text-sm text-slate-500">Classification automatique des incidents (catégorie, priorité) et estimation du délai de résolution.</p>
+  </div>
+  <form method="post" action="{% url 'ai_classifier:train' %}">{% csrf_token %}
+    <button class="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
+      {% include 'partials/_icon.html' with icon='spark' class='h-4 w-4' %} (Ré)entraîner les modèles
+    </button>
+  </form>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <!-- Status -->
+  <div class="space-y-4 lg:col-span-1">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p class="text-sm font-medium text-slate-500">État du moteur</p>
+      {% if is_trained %}
+      <p class="mt-2 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">● Modèles entraînés (ML)</p>
+      {% else %}
+      <p class="mt-2 inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1 text-sm font-semibold text-amber-700">● Mode mots-clés (non entraîné)</p>
+      <p class="mt-2 text-xs text-slate-400">En attente de données : le moteur utilise le baseline par mots-clés. Cliquez sur « Entraîner » une fois le dataset disponible.</p>
+      {% endif %}
+    </div>
+
+    {% if metadata %}
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p class="mb-3 text-sm font-medium text-slate-500">Métriques d'entraînement</p>
+      <dl class="space-y-2 text-sm">
+        <div class="flex justify-between"><dt class="text-slate-400">Exemples texte</dt><dd class="font-semibold">{{ metadata.text_samples }}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-400">Lignes dataset</dt><dd class="font-semibold">{{ metadata.dataset_rows|default:"—" }}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-400">Précision catégorie</dt><dd class="font-semibold">{% widthratio metadata.category_train_accuracy 1 100 %}%</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-400">Précision priorité</dt><dd class="font-semibold">{% widthratio metadata.priority_train_accuracy 1 100 %}%</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-400">Erreur délai (MAE)</dt><dd class="font-semibold">{{ metadata.resolution_mae_hours|default:"—" }} h</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-400">Dernier entraînement</dt><dd class="font-semibold text-xs">{{ metadata.trained_at|slice:":16" }}</dd></div>
+      </dl>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Live tester -->
+  <div class="lg:col-span-2">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm" x-data="aiTester()">
+      <h3 class="font-semibold text-slate-800">Tester le moteur en direct</h3>
+      <p class="mb-4 text-sm text-slate-500">Saisissez la description d'un incident pour voir la prédiction.</p>
+      <textarea x-model="text" rows="4" placeholder="Ex : Le serveur de la plateforme pédagogique est inaccessible pour tous les étudiants…"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200"></textarea>
+      <button @click="run()" class="mt-3 rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900" :disabled="loading">
+        <span x-show="!loading">Analyser</span><span x-show="loading">Analyse…</span>
+      </button>
+
+      <template x-if="result">
+        <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-xl bg-brand-50 p-3"><p class="text-xs text-slate-500">Catégorie</p><p class="font-bold text-slate-800" x-text="result.category || '—'"></p><p class="text-xs text-brand-600" x-text="Math.round(result.category_confidence*100)+'%'"></p></div>
+          <div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Priorité</p><p class="font-bold text-slate-800" x-text="result.priority_label"></p></div>
+          <div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Service</p><p class="font-bold text-slate-800" x-text="result.department || '—'"></p></div>
+          <div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Délai estimé</p><p class="font-bold text-slate-800"><span x-text="result.estimated_hours || '—'"></span> h</p></div>
+          <div class="col-span-2 sm:col-span-4 text-xs text-slate-400">Méthode : <span x-text="result.method"></span></div>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function aiTester(){
+  return {
+    text:'', result:null, loading:false,
+    async run(){
+      if(this.text.trim().length < 4) return;
+      this.loading = true;
+      try{
+        const res = await fetch("{% url 'ai_classifier:classify' %}", {
+          method:'POST',
+          headers:{'Content-Type':'application/json','X-CSRFToken':'{{ csrf_token }}'},
+          body: JSON.stringify({title:'', description:this.text})
+        });
+        const data = await res.json();
+        this.result = data.ok ? data.suggestion : null;
+      }catch(e){ this.result = null; }
+      this.loading = false;
+    }
+  }
+}
+</script>
+{% endblock %}

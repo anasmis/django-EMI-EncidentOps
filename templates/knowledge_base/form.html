@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <form method="post" class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    {% csrf_token %}
+    {% include 'partials/_field.html' with field=form.title %}
+    <div class="grid gap-5 sm:grid-cols-2">
+      {% include 'partials/_field.html' with field=form.category %}
+      {% include 'partials/_field.html' with field=form.keywords %}
+    </div>
+    {% include 'partials/_field.html' with field=form.summary %}
+    {% include 'partials/_field.html' with field=form.content %}
+    {% include 'partials/_field.html' with field=form.is_published %}
+    <div class="flex justify-end gap-2">
+      <a href="{% url 'knowledge_base:list' %}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Annuler</a>
+      <button class="rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700">Publier</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

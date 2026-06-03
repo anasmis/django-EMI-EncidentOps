@@ -1,0 +1,13 @@
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="mt-6 flex items-center justify-between text-sm">
+  <p class="text-slate-500">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</p>
+  <div class="flex gap-1">
+    {% if page_obj.has_previous %}
+      <a href="?{{ querystring }}page={{ page_obj.previous_page_number }}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50">Précédent</a>
+    {% endif %}
+    {% if page_obj.has_next %}
+      <a href="?{{ querystring }}page={{ page_obj.next_page_number }}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50">Suivant</a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}

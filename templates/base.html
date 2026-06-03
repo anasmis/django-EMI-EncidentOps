@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}IncidentOps Campus{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+        colors: { brand: {
+          50:'#eef2ff',100:'#e0e7ff',200:'#c7d2fe',300:'#a5b4fc',400:'#818cf8',
+          500:'#6366f1',600:'#4f46e5',700:'#4338ca',800:'#3730a3',900:'#312e81'} }
+      } }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="h-full bg-slate-50 font-sans text-slate-800 antialiased" x-data="{ sidebar:false }">
+<div class="min-h-full lg:flex">
+
+  <!-- Sidebar -->
+  <aside class="fixed inset-y-0 left-0 z-40 w-64 transform bg-slate-900 text-slate-300 transition-transform duration-200 lg:static lg:translate-x-0"
+         :class="sidebar ? 'translate-x-0' : '-translate-x-full'">
+    <div class="flex h-16 items-center gap-2 px-5 border-b border-slate-800">
+      <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white font-bold">Io</div>
+      <div>
+        <p class="text-sm font-bold text-white leading-tight">IncidentOps</p>
+        <p class="text-[11px] text-slate-400 leading-tight">Campus</p>
+      </div>
+    </div>
+    <nav class="px-3 py-4 space-y-1 text-sm">
+      {% url 'dashboard:home' as u_home %}
+      {% include 'partials/_nav_item.html' with url=u_home label='Tableau de bord' icon='grid' %}
+      {% url 'tickets:list' as u_tickets %}
+      {% include 'partials/_nav_item.html' with url=u_tickets label='Tickets' icon='ticket' %}
+      {% url 'tickets:create' as u_new %}
+      {% include 'partials/_nav_item.html' with url=u_new label='Déclarer un incident' icon='plus' %}
+      {% url 'knowledge_base:list' as u_kb %}
+      {% include 'partials/_nav_item.html' with url=u_kb label='Base de connaissances' icon='book' %}
+
+      {% if user.is_technician or user.is_manager %}
+        <p class="px-3 pt-5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Support</p>
+        {% url 'technicians:list' as u_tech %}
+        {% include 'partials/_nav_item.html' with url=u_tech label='Techniciens' icon='users' %}
+      {% endif %}
+
+      {% if user.is_manager %}
+        <p class="px-3 pt-5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Administration</p>
+        {% url 'categories:list' as u_cat %}
+        {% include 'partials/_nav_item.html' with url=u_cat label='Catégories' icon='tag' %}
+        {% url 'accounts:user_list' as u_users %}
+        {% include 'partials/_nav_item.html' with url=u_users label='Utilisateurs' icon='id' %}
+        {% url 'reports:home' as u_rep %}
+        {% include 'partials/_nav_item.html' with url=u_rep label='Rapports' icon='chart' %}
+        {% url 'ai_classifier:console' as u_ai %}
+        {% include 'partials/_nav_item.html' with url=u_ai label='Moteur IA' icon='spark' %}
+      {% endif %}
+    </nav>
+    <div class="absolute bottom-0 w-full border-t border-slate-800 p-4 text-xs text-slate-500">
+      Connecté en tant que<br><span class="text-slate-300 font-medium">{{ user.get_role_display }}</span>
+    </div>
+  </aside>
+
+  <div class="lg:hidden" x-show="sidebar" x-transition.opacity @click="sidebar=false"
+       class="fixed inset-0 z-30 bg-black/40"></div>
+
+  <!-- Main column -->
+  <div class="flex min-h-screen flex-1 flex-col lg:pl-0">
+    <!-- Topbar -->
+    <header class="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-slate-200 bg-white/80 px-4 backdrop-blur lg:px-8">
+      <button @click="sidebar=!sidebar" class="lg:hidden text-slate-500">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <h1 class="text-base font-semibold text-slate-800">{% block heading %}{% endblock %}</h1>
+      <div class="ml-auto flex items-center gap-3">
+        <a href="{% url 'tickets:create' %}" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-700 transition">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 4v16m8-8H4"/></svg>
+          Nouvel incident
+        </a>
+        <a href="{% url 'notifications:list' %}" class="relative grid h-10 w-10 place-items-center rounded-lg text-slate-500 hover:bg-slate-100">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1"/></svg>
+          {% if request.unread_notifications %}
+            <span class="absolute -right-0.5 -top-0.5 grid h-5 min-w-[20px] place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">{{ request.unread_notifications }}</span>
+          {% endif %}
+        </a>
+        <div class="relative" x-data="{ open:false }">
+          <button @click="open=!open" class="flex items-center gap-2 rounded-lg p-1 pr-2 hover:bg-slate-100">
+            <span class="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-sm font-semibold text-white">{{ user.initials }}</span>
+            <span class="hidden text-sm font-medium text-slate-700 sm:block">{{ user.display_name }}</span>
+          </button>
+          <div x-show="open" @click.outside="open=false" x-transition class="absolute right-0 mt-2 w-48 rounded-xl border border-slate-200 bg-white py-1 shadow-lg" style="display:none">
+            <a href="{% url 'accounts:profile' %}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Mon profil</a>
+            <a href="/admin/" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Admin Django</a>
+            <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+              <button class="block w-full px-4 py-2 text-left text-sm text-rose-600 hover:bg-rose-50">Déconnexion</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 lg:p-8">
+      {% include 'partials/_messages.html' %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

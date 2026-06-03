@@ -1,0 +1,23 @@
+<tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/70">
+  <td class="py-3 pl-4 pr-2">
+    <a href="{{ ticket.get_absolute_url }}" class="font-semibold text-brand-700 hover:underline">{{ ticket.reference }}</a>
+    <p class="max-w-xs truncate text-sm text-slate-600">{{ ticket.title }}</p>
+  </td>
+  <td class="px-2 py-3">
+    {% if ticket.category %}
+    <span class="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+      {{ ticket.category.name }}
+    </span>
+    {% else %}<span class="text-xs text-slate-400">—</span>{% endif %}
+  </td>
+  <td class="px-2 py-3">
+    <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ ticket.priority_badge }}">{{ ticket.get_priority_display }}</span>
+  </td>
+  <td class="px-2 py-3">
+    <span class="rounded-full px-2.5 py-0.5 text-xs font-medium {{ ticket.status_badge }}">{{ ticket.get_status_display }}</span>
+  </td>
+  <td class="hidden px-2 py-3 text-sm text-slate-500 md:table-cell">
+    {{ ticket.assigned_to.display_name|default:"Non affecté" }}
+  </td>
+  <td class="hidden px-2 py-3 pr-4 text-right text-xs text-slate-400 lg:table-cell">{{ ticket.created_at|date:"d/m/Y" }}</td>
+</tr>

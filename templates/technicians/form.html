@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Configurer le technicien{% endblock %}
+{% block heading %}Configurer {{ profile.user.display_name }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <form method="post" class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    {% csrf_token %}
+    {% include 'partials/_field.html' with field=form.department %}
+    {% include 'partials/_field.html' with field=form.max_active_tickets %}
+    <div class="space-y-1.5">
+      <label class="block text-sm font-medium text-slate-700">Spécialités (catégories)</label>
+      {{ form.specialties }}
+    </div>
+    {% include 'partials/_field.html' with field=form.is_available %}
+    <div class="flex justify-end gap-2">
+      <a href="{% url 'technicians:list' %}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Annuler</a>
+      <button class="rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700">Enregistrer</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
