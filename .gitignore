@@ -19,7 +19,6 @@ db.sqlite3-journal
 # Secrets — NEVER commit
 .env
 *.env
-!.env.example
 
 # Trained AI models (regenerated via `manage.py train_ai`)
 ai_classifier/models/*.joblib

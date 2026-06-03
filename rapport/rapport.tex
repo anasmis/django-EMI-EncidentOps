@@ -1,0 +1,855 @@
+% !TEX program = pdflatex
+%==============================================================================
+%  IncidentOps Campus — Rapport de projet de fin de module
+%  Développement Web avec Django
+%  Anas AIT ALI & Maryem EL MANSOURI — Prof. Bousselham — 2025/2026
+%==============================================================================
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{colortbl}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{listings}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,backgrounds,calc,shadows.blur}
+
+\geometry{margin=2.4cm}
+
+%--- Palette --------------------------------------------------------------------
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{indigo}{HTML}{4F46E5}
+\definecolor{indigolight}{HTML}{EEF2FF}
+\definecolor{slate}{HTML}{475569}
+\definecolor{slatelight}{HTML}{F1F5F9}
+\definecolor{emerald}{HTML}{059669}
+\definecolor{amber}{HTML}{D97706}
+\definecolor{rose}{HTML}{E11D48}
+\definecolor{sky}{HTML}{0284C7}
+\definecolor{linecol}{HTML}{CBD5E1}
+
+%--- Hyperlinks -----------------------------------------------------------------
+\hypersetup{
+  colorlinks=true, linkcolor=indigo, urlcolor=indigo, citecolor=indigo,
+  pdftitle={IncidentOps Campus - Rapport de projet},
+  pdfauthor={Anas AIT ALI, Maryem EL MANSOURI}
+}
+
+%--- Headers --------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small\textcolor{slate}{IncidentOps Campus}}
+\fancyhead[R]{\small\textcolor{slate}{\leftmark}}
+\fancyfoot[C]{\small\textcolor{slate}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+%--- Section styling ------------------------------------------------------------
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{ink}}
+  {\filright\large\color{indigo}\MakeUppercase{\chaptertitlename}\ \thechapter}{8pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{0pt}{24pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{slate}}{\thesubsection}{0.6em}{}
+
+%--- Code listings --------------------------------------------------------------
+\lstdefinestyle{mono}{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{slatelight},
+  frame=single, rulecolor=\color{linecol},
+  breaklines=true, columns=fullflexible,
+  keepspaces=true, showstringspaces=false,
+  xleftmargin=8pt, xrightmargin=4pt, framexleftmargin=4pt,
+  aboveskip=10pt, belowskip=6pt,
+}
+\lstset{style=mono}
+
+%--- "Encadré" info box ---------------------------------------------------------
+\newcommand{\infobox}[2]{%
+  \begin{center}\begin{tikzpicture}
+    \node[draw=indigo, fill=indigolight, rounded corners=5pt, line width=0.8pt,
+          inner sep=10pt, text width=0.93\linewidth] (b) {%
+      {\bfseries\color{indigo}#1}\\[3pt]\color{ink}\small #2};
+  \end{tikzpicture}\end{center}}
+
+% TikZ common styles
+\tikzset{
+  box/.style={rectangle, rounded corners=3pt, draw=indigo, fill=indigolight,
+              line width=0.7pt, inner sep=6pt, align=center, font=\small},
+  svc/.style={rectangle, rounded corners=3pt, draw=slate, fill=slatelight,
+              line width=0.7pt, inner sep=6pt, align=center, font=\small},
+  db/.style={cylinder, shape border rotate=90, aspect=0.28, draw=sky,
+             fill=sky!10, line width=0.7pt, inner sep=5pt, align=center, font=\small},
+  actor/.style={align=center, font=\small\bfseries, text=ink},
+  uc/.style={ellipse, draw=indigo, fill=indigolight, line width=0.6pt,
+             inner sep=2pt, align=center, font=\scriptsize, minimum height=18pt},
+  ent/.style={rectangle, draw=slate, fill=white, line width=0.7pt,
+              inner sep=0pt, align=center, font=\scriptsize},
+  flow/.style={-{Latex[length=2.4mm]}, line width=0.7pt, color=slate},
+  state/.style={rectangle, rounded corners=8pt, draw=slate, fill=slatelight,
+                line width=0.7pt, inner sep=5pt, align=center, font=\scriptsize},
+}
+
+%==============================================================================
+\begin{document}
+
+%------------------------------ PAGE DE GARDE ----------------------------------
+\begin{titlepage}
+\centering
+\vspace*{0.6cm}
+
+{\small\color{slate}\bfseries Filières d'ingénieurs \quad\textbullet\quad Module : Développement Web avec Django}\\[4pt]
+{\small\color{slate} Année universitaire 2025 -- 2026}
+
+\vspace{1.2cm}
+\begin{tikzpicture}
+  \node[fill=ink, rounded corners=10pt, inner sep=16pt, text width=14cm,
+        align=center] {%
+    \color{white}\Huge\bfseries IncidentOps Campus\\[8pt]
+    \color{indigolight}\large Plateforme Django de gestion des incidents informatiques};
+\end{tikzpicture}
+
+\vspace{0.8cm}
+{\Large\bfseries\color{ink} Développement, sécurisation et déploiement\\[4pt]
+d'une plateforme de gestion des incidents}\\[6pt]
+{\color{slate} Projet de fin de module}
+
+\vspace{1.0cm}
+\begin{tikzpicture}
+\node[draw=linecol, line width=0.7pt, rounded corners=6pt, inner sep=12pt,
+      text width=12cm] {
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\textcolor{slate}{\bfseries Réalisé par} & Anas AIT ALI \quad\&\quad Maryem EL MANSOURI \\
+\textcolor{slate}{\bfseries Encadré par} & Prof. Bousselham \\
+\textcolor{slate}{\bfseries Technologie} & Django 5 -- Python -- scikit-learn -- Docker \\
+\textcolor{slate}{\bfseries Orientation} & Développement Web, Support IT, DevOps, CI/CD \\
+\textcolor{slate}{\bfseries Livrables} & Code source, rapport, démonstration, déploiement \\
+\end{tabularx}};
+\end{tikzpicture}
+
+\vfill
+\begin{tikzpicture}
+  \foreach \w in {0.05,0.10,...,0.95}{
+    \fill[indigo, opacity=\w] (\w*14,0) rectangle (\w*14+0.55,0.18);}
+\end{tikzpicture}\\[4pt]
+{\small\color{slate} IncidentOps Campus -- Projet Django -- 2026}
+\end{titlepage}
+
+%------------------------------ TABLE DES MATIÈRES -----------------------------
+\renewcommand{\contentsname}{Sommaire}
+\tableofcontents
+\thispagestyle{fancy}
+
+%==============================================================================
+\chapter{Introduction générale}
+%==============================================================================
+
+Dans les établissements universitaires comme dans les entreprises, les
+incidents informatiques sont fréquents et de nature très variée : panne de
+poste de travail, problème de connexion réseau, compte bloqué, demande
+d'installation de logiciel, vidéoprojecteur défaillant, ou encore incident de
+sécurité. Lorsqu'ils sont traités de manière informelle (échanges par courriel,
+appels téléphoniques, notes papier), ces incidents se traduisent par une perte
+de visibilité : demandes égarées, absence de suivi, difficulté à prioriser,
+absence d'historique et impossibilité de mesurer la qualité du service rendu.
+
+Le projet \textbf{IncidentOps Campus} répond à ce besoin en proposant une
+plateforme web complète de gestion des incidents (\emph{HelpDesk / IT Service
+Management}). Elle permet à un utilisateur de \textbf{déclarer} un incident, à
+un module d'\textbf{intelligence artificielle} de le \textbf{classifier
+automatiquement} (catégorie, priorité, service, délai estimé), au moteur
+d'\textbf{affectation} de le router vers le bon technicien, et aux responsables
+de \textbf{piloter} l'ensemble grâce à des tableaux de bord et des rapports.
+
+Ce rapport présente le contexte et la problématique, l'analyse des besoins et
+des acteurs, l'architecture technique et son mode de construction, la
+fonctionnalité d'intelligence artificielle, les mesures de sécurité, la
+stratégie de déploiement et la chaîne d'intégration continue, le tout illustré
+par des captures d'écran de l'application réalisée.
+
+\section{Contexte du projet}
+La gestion manuelle des incidents engendre plusieurs difficultés récurrentes :
+perte des demandes, absence de suivi clair, difficulté à prioriser, absence
+d'historique, manque de statistiques, mauvaise répartition des tâches entre les
+techniciens et incapacité à mesurer le temps de résolution. Une plateforme
+centralisée permet d'unifier la collecte des demandes, d'organiser le travail
+des techniciens et de produire des indicateurs de performance fiables.
+
+\section{Problématique}
+\infobox{Problématique}{Comment concevoir, développer, sécuriser et déployer une
+plateforme web de gestion des incidents informatiques avec Django, tout en
+intégrant une fonctionnalité intelligente permettant de classifier et de
+prioriser automatiquement les incidents ?}
+
+\noindent Le projet doit notamment répondre aux questions suivantes :
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item comment permettre aux utilisateurs de déclarer facilement un incident ?
+  \item comment organiser les incidents par catégorie, priorité et statut ?
+  \item comment affecter automatiquement les incidents aux techniciens ?
+  \item comment suivre le cycle de vie complet d'un ticket et mesurer le temps de résolution ?
+  \item comment protéger les données et les accès selon les rôles ?
+  \item comment intégrer une fonctionnalité d'IA réellement utile ?
+  \item comment déployer l'application et automatiser tests et build via une CI/CD ?
+\end{itemize}
+
+\section{Objectifs}
+\subsection*{Objectif général}
+Développer une plateforme web avec Django assurant la gestion complète des
+incidents informatiques dans un environnement universitaire ou professionnel.
+
+\subsection*{Objectifs spécifiques}
+\begin{itemize}[leftmargin=1.4em, itemsep=1pt]
+  \item concevoir une architecture Django modulaire et propre ;
+  \item gérer l'inscription, la connexion et les permissions par rôle ;
+  \item permettre la création et le suivi des tickets (catégorie, priorité, statut) ;
+  \item affecter les incidents aux techniciens (manuellement et automatiquement) ;
+  \item gérer commentaires, historique et notifications ;
+  \item offrir des tableaux de bord par rôle ;
+  \item intégrer une fonctionnalité d'intelligence artificielle ;
+  \item appliquer les bonnes pratiques de sécurité web ;
+  \item conteneuriser avec Docker et orchestrer avec Docker Compose ;
+  \item mettre en place une pipeline CI/CD avec GitHub Actions.
+\end{itemize}
+
+%==============================================================================
+\chapter{Analyse des besoins et acteurs}
+%==============================================================================
+
+\section{Identification des acteurs}
+L'application gère quatre acteurs aux responsabilités distinctes.
+
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Acteur & Rôle et responsabilités \\
+\midrule
+Visiteur & Utilisateur non authentifié : consulte la page d'accueil, crée un
+compte, se connecte. \\
+Utilisateur & Déclare des incidents, joint des pièces, suit ses tickets,
+commente, ferme un ticket résolu. \\
+Technicien & Traite les tickets affectés, change le statut, ajoute des notes
+techniques, propose des solutions, suit ses performances. \\
+Administrateur & Gère comptes, techniciens, catégories et priorités ; affecte
+les tickets ; consulte les statistiques globales ; exporte des rapports. \\
+\bottomrule
+\end{tabularx}
+
+\section{Diagramme de cas d'utilisation}
+La figure~\ref{fig:usecase} synthétise les principaux cas d'utilisation et leur
+rattachement aux acteurs. Les acteurs « métier » héritent les uns des autres :
+un technicien dispose des capacités d'un utilisateur, et un administrateur de
+celles d'un technicien.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=6pt]
+  % System boundary
+  \node[draw=linecol, line width=1pt, rounded corners=6pt,
+        minimum width=10.2cm, minimum height=10.4cm] (sys) at (0,0) {};
+  \node[anchor=north, font=\small\bfseries, text=slate] at (sys.north) {Plateforme IncidentOps Campus};
+
+  % Use cases (right cluster)
+  \node[uc] (uc1) at (0,4.0)  {Créer un compte / se connecter};
+  \node[uc] (uc2) at (-1.6,3.1) {Déclarer un incident};
+  \node[uc] (uc3) at (1.6,3.1)  {Suivre ses tickets};
+  \node[uc] (uc4) at (-1.6,2.2) {Commenter un ticket};
+  \node[uc] (uc5) at (1.6,2.2)  {Joindre une pièce};
+  \node[uc] (uc6) at (0,1.3)    {Consulter la base de connaissances};
+
+  \node[uc] (uc7) at (-1.6,0.2) {Traiter un ticket affecté};
+  \node[uc] (uc8) at (1.6,0.2)  {Changer le statut};
+  \node[uc] (uc9) at (0,-0.7)   {Proposer / marquer une solution};
+
+  \node[uc] (uc10) at (-1.9,-1.8) {Gérer utilisateurs\\\& techniciens};
+  \node[uc] (uc11) at (1.9,-1.8)  {Gérer catégories\\\& priorités};
+  \node[uc] (uc12) at (-1.9,-2.8) {Affecter\\manuellement};
+  \node[uc] (uc13) at (1.9,-2.8)  {Tableaux de bord\\\& rapports};
+  \node[uc] (uc14) at (0,-3.6)    {\textcolor{indigo}{$\langle\langle$IA$\rangle\rangle$} Classification automatique};
+
+  % Actors
+  \node[actor] (vis) at (-7,3.3) {Visiteur};
+  \node[actor] (usr) at (-7,1.3) {Utilisateur};
+  \node[actor] (tec) at (-7,-0.7){Technicien};
+  \node[actor] (adm) at (-7,-2.7){Admin.};
+
+  % stick figures via simple drawing
+  \foreach \n/\y in {vis/3.3, usr/1.3, tec/-0.7, adm/-2.7}{
+    \draw[line width=0.7pt, slate]
+      (-7,\y+0.62) circle (3pt)
+      (-7,\y+0.50) -- (-7,\y+0.12)
+      (-7.22,\y+0.36) -- (-7+0.22,\y+0.36)
+      (-7,\y+0.12) -- (-7-0.18,\y-0.16)
+      (-7,\y+0.12) -- (-7+0.18,\y-0.16);
+  }
+
+  % Associations
+  \draw[flow] (vis) -- (uc1);
+  \draw[flow] (usr) -- (uc2);
+  \draw[flow] (usr) -- (uc3);
+  \draw[flow] (usr) -- (uc6);
+  \draw[flow] (tec) -- (uc7);
+  \draw[flow] (tec) -- (uc8);
+  \draw[flow] (tec) -- (uc9);
+  \draw[flow] (adm) -- (uc10);
+  \draw[flow] (adm) -- (uc12);
+  \draw[flow] (adm) -- (uc13);
+
+  % inheritance between actors
+  \draw[-{Triangle[open]}, slate] (usr) -- (vis);
+  \draw[-{Triangle[open]}, slate] (tec) -- (usr);
+  \draw[-{Triangle[open]}, slate] (adm) -- (tec);
+
+  % IA include
+  \draw[flow, dashed, indigo] (uc2) .. controls (0,0) .. (uc14)
+        node[midway, sloped, above, font=\tiny, text=indigo] {$\langle\langle$include$\rangle\rangle$};
+\end{tikzpicture}
+\caption{Diagramme de cas d'utilisation (les acteurs héritent par spécialisation).}
+\label{fig:usecase}
+\end{figure}
+
+%==============================================================================
+\chapter{Architecture du système}
+%==============================================================================
+
+Cette section décrit \emph{comment la plateforme est construite}, depuis
+l'organisation logique du code Django jusqu'à l'architecture physique de
+déploiement.
+
+\section{Architecture logicielle modulaire}
+Le projet suit le découpage Django en applications autonomes : chaque
+application encapsule un domaine métier (modèles, vues, templates, logique). Ce
+découpage favorise la lisibilité, la testabilité et la réutilisation.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=10pt and 14pt]
+  \node[box, fill=ink, text=white, draw=ink, minimum width=3.0cm] (proj)
+        {\textbf{incidentops\_project}\\\scriptsize settings · urls · wsgi};
+
+  \node[box, below left=1.0cm and 2.6cm of proj] (acc) {accounts\\\scriptsize utilisateurs · rôles · profils};
+  \node[box, below=1.0cm of proj] (tic) {tickets\\\scriptsize incidents · statuts · historique};
+  \node[box, below right=1.0cm and 2.6cm of proj] (cat) {categories\\\scriptsize catégories · mots-clés};
+
+  \node[box, below=1.4cm of acc] (tech) {technicians\\\scriptsize spécialités · auto-affectation};
+  \node[box, below=1.4cm of tic] (ai) {ai\_classifier\\\scriptsize moteur IA · entraînement};
+  \node[box, below=1.4cm of cat] (dash) {dashboard\\\scriptsize KPIs · graphiques};
+
+  \node[box, below=1.0cm of tech] (notif) {notifications\\\scriptsize in-app · email};
+  \node[box, below=1.0cm of ai] (kb) {knowledge\_base\\\scriptsize articles · recherche};
+  \node[box, below=1.0cm of dash] (rep) {reports\\\scriptsize export CSV · PDF};
+
+  \foreach \n in {acc,tic,cat}{ \draw[flow] (proj) -- (\n); }
+  \draw[flow] (acc) -- (tech);
+  \draw[flow] (tic) -- (ai);
+  \draw[flow] (cat) -- (dash);
+  \draw[flow] (tech) -- (notif);
+  \draw[flow] (ai) -- (kb);
+  \draw[flow] (dash) -- (rep);
+
+  % cross dependencies (dashed)
+  \draw[flow, dashed, indigo] (tic) -- (cat);
+  \draw[flow, dashed, indigo] (tech.east) to[bend right=20] (tic.west);
+  \draw[flow, dashed, indigo] (ai.north) to[bend left=12] (cat.south);
+\end{tikzpicture}
+\caption{Architecture modulaire : neuf applications Django et le projet de configuration.
+Les flèches pleines indiquent le regroupement, les flèches pointillées les dépendances inter-applications.}
+\label{fig:modules}
+\end{figure}
+
+\begin{lstlisting}[caption={Arborescence du projet (extrait).}]
+incidentops_project/   # settings, urls, wsgi (configuration)
+accounts/              # User personnalise, roles, Profile, permissions
+categories/            # Category (mots-cles, service par defaut)
+tickets/               # Ticket, Comment, TicketHistory, Attachment
+technicians/           # TechnicianProfile, moteur auto_assign()
+dashboard/             # tableaux de bord par role
+notifications/         # notifications in-app + email
+knowledge_base/        # Article (base de connaissances)
+ai_classifier/         # engine, training, dataset, commande train_ai
+reports/               # exports CSV / PDF
+templates/  static/  media/
+Dockerfile  docker-compose.yml  nginx/  .github/workflows/
+\end{lstlisting}
+
+\section{Architecture de déploiement (comment c'est construit)}
+En production, l'application est conteneurisée et orchestrée par Docker Compose.
+Trois services collaborent : \textbf{Nginx} (reverse proxy et service des
+fichiers statiques/médias), \textbf{Gunicorn} servant l'application Django
+(processus \texttt{web}), et \textbf{PostgreSQL} pour la persistance. Les
+fichiers statiques et médias sont partagés via des volumes Docker.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=12pt and 22pt]
+  \node[svc, fill=white, draw=slate] (cli) {Navigateur\\\scriptsize HTTP/HTTPS};
+
+  % compose boundary
+  \node[svc, right=1.4cm of cli, fill=emerald!10, draw=emerald] (nginx)
+       {\textbf{Nginx} :80\\\scriptsize reverse proxy\\\scriptsize static / media};
+  \node[box, right=1.6cm of nginx, minimum height=1.5cm] (web)
+       {\textbf{web} (Gunicorn)\\\scriptsize Django 5 · 3 workers\\\scriptsize :8000};
+  \node[db, right=1.6cm of web] (db) {\textbf{db}\\\scriptsize PostgreSQL 16};
+
+  \node[svc, below=1.5cm of nginx, fill=slatelight] (vstatic) {volume\\\scriptsize static};
+  \node[svc, below=1.5cm of web, fill=slatelight] (vmedia) {volume\\\scriptsize media};
+  \node[db, below=1.5cm of db, draw=sky] (vpg) {volume\\\scriptsize pgdata};
+
+  \draw[flow] (cli) -- (nginx);
+  \draw[flow] (nginx) -- node[above, font=\tiny, text=slate]{proxy} (web);
+  \draw[flow] (web) -- node[above, font=\tiny, text=slate]{SQL} (db);
+  \draw[flow, dashed] (nginx) -- (vstatic);
+  \draw[flow, dashed] (web) -- (vmedia);
+  \draw[flow, dashed] (nginx) |- (vmedia);
+  \draw[flow, dashed] (db) -- (vpg);
+
+  % dotted boundary
+  \begin{scope}[on background layer]
+    \node[draw=indigo, dashed, rounded corners=6pt, line width=1pt,
+          fit=(nginx)(web)(db)(vstatic)(vmedia)(vpg),
+          inner sep=12pt, label={[text=indigo, font=\small\bfseries]north:Docker Compose}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Architecture de déploiement Docker Compose : Nginx $\rightarrow$ Gunicorn/Django $\rightarrow$ PostgreSQL, avec volumes persistants.}
+\label{fig:deploy}
+\end{figure}
+
+\noindent\textbf{Construction (\emph{build}).} L'image est définie par un
+\texttt{Dockerfile} multi-étapes basé sur \texttt{python:3.11-slim} :
+installation des dépendances système (psycopg2, Pillow), installation des
+paquets Python, collecte des fichiers statiques au moment du build, création
+d'un utilisateur non-root pour la sécurité, puis lancement via un
+\texttt{entrypoint.sh} qui exécute les migrations et l'entraînement de l'IA
+avant de démarrer Gunicorn.
+
+\section{Choix technologiques}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}lX@{}}
+\toprule
+Couche & Technologie retenue \\
+\midrule
+Backend & Django 5.0 · Django REST Framework \\
+Frontend & Templates Django · Tailwind CSS · Alpine.js · Chart.js \\
+Base de données & PostgreSQL 16 (production) · SQLite (développement) \\
+Authentification / rôles & Système d'authentification Django · modèle User personnalisé \\
+Intelligence artificielle & Python · scikit-learn · pandas · TF-IDF · joblib \\
+Fichiers & Django Media (pièces jointes), WhiteNoise (statiques) \\
+Notifications & Backend e-mail Django · notifications internes \\
+Serveur / proxy & Gunicorn (WSGI) · Nginx (reverse proxy) \\
+Conteneurisation & Docker · Docker Compose \\
+CI/CD & GitHub Actions · GitHub Container Registry · Trivy \\
+\bottomrule
+\end{tabularx}
+
+%==============================================================================
+\chapter{Modèle de données}
+%==============================================================================
+
+Le domaine est modélisé autour de l'entité centrale \texttt{Ticket}, reliée aux
+utilisateurs (demandeur et technicien), à une catégorie, et entourée de ses
+commentaires, de son historique d'audit et de ses pièces jointes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+  % helper macro for an entity box with title + attribute list
+  \newcommand{\entity}[4]{%
+    \node[ent, anchor=north] (#1) at (#2) {%
+      \begin{tabular}{@{}p{#4}@{}}
+      \cellcolor{indigo}\color{white}\bfseries #3
+      \end{tabular}};
+  }
+
+  % User
+  \node[ent] (user) at (-5.2,3) {\begin{tabular}{@{}p{2.6cm}@{}}
+    \cellcolor{indigo}\color{white}\bfseries User\\\hline
+    role (user/tech/admin)\\ email · username\\ phone · department\end{tabular}};
+  % Profile
+  \node[ent] (prof) at (-5.2,-0.4) {\begin{tabular}{@{}p{2.6cm}@{}}
+    \cellcolor{slate}\color{white}\bfseries Profile\\\hline
+    avatar · bio\\ email\_notifications\end{tabular}};
+  % TechnicianProfile
+  \node[ent] (tprof) at (-5.2,-3.6) {\begin{tabular}{@{}p{2.6cm}@{}}
+    \cellcolor{slate}\color{white}\bfseries TechnicianProfile\\\hline
+    specialties (M:N)\\ department\\ max\_active\_tickets\\ is\_available\end{tabular}};
+  % Category
+  \node[ent] (cat) at (4.6,3) {\begin{tabular}{@{}p{2.6cm}@{}}
+    \cellcolor{sky}\color{white}\bfseries Category\\\hline
+    name · slug · icon\\ keywords\\ default\_department\end{tabular}};
+  % Ticket (center)
+  \node[ent] (tic) at (-0.2,0.4) {\begin{tabular}{@{}p{3.1cm}@{}}
+    \cellcolor{indigo}\color{white}\bfseries Ticket\\\hline
+    reference (INC-xxxxx)\\ title · description\\ priority · status\\ location\\ ai\_suggested\_*\\ ai\_confidence\\ ai\_estimated\_hours\\ created/resolved\_at\end{tabular}};
+  % Comment
+  \node[ent] (com) at (4.6,-0.2) {\begin{tabular}{@{}p{2.6cm}@{}}
+    \cellcolor{slate}\color{white}\bfseries Comment\\\hline
+    body\\ is\_internal\\ created\_at\end{tabular}};
+  % History
+  \node[ent] (hist) at (4.6,-2.4) {\begin{tabular}{@{}p{2.6cm}@{}}
+    \cellcolor{slate}\color{white}\bfseries TicketHistory\\\hline
+    action\\ actor\\ created\_at\end{tabular}};
+  % Attachment
+  \node[ent] (att) at (4.6,-4.4) {\begin{tabular}{@{}p{2.6cm}@{}}
+    \cellcolor{slate}\color{white}\bfseries Attachment\\\hline
+    file\\ uploaded\_by\\ uploaded\_at\end{tabular}};
+  % Notification & Article
+  \node[ent] (notif) at (-0.2,-4.2) {\begin{tabular}{@{}p{2.6cm}@{}}
+    \cellcolor{slate}\color{white}\bfseries Notification\\\hline
+    message · is\_read\\ recipient\end{tabular}};
+
+  \draw[flow] (user) -- node[right, font=\tiny]{1:1} (prof);
+  \draw[flow] (prof) -- node[right, font=\tiny]{1:1} (tprof);
+  \draw[flow] (tprof) -- node[above, font=\tiny, sloped]{M:N} (cat);
+  \draw[flow] (user.east) -- node[above, font=\tiny]{demandeur 1:N} (tic.west);
+  \draw[flow] (cat) -- node[above, font=\tiny, sloped]{1:N} (tic);
+  \draw[flow] (tic) -- node[above, font=\tiny, sloped]{1:N} (com);
+  \draw[flow] (tic) -- node[above, font=\tiny, sloped]{1:N} (hist);
+  \draw[flow] (tic) -- node[above, font=\tiny, sloped]{1:N} (att);
+  \draw[flow] (tic) -- node[left, font=\tiny]{1:N} (notif);
+  \draw[flow, dashed] (tic.south west) to[bend right=12]
+        node[below, font=\tiny]{technicien} (tprof.north);
+\end{tikzpicture}
+\caption{Diagramme de classes / modèle de données (entités principales et cardinalités).}
+\label{fig:classes}
+\end{figure}
+
+\noindent Quelques choix de conception notables :
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \texttt{User} est un modèle \emph{personnalisé} (\texttt{AbstractUser})
+        portant un champ \texttt{role} ; l'e-mail est unique et obligatoire.
+  \item Le \texttt{Ticket} conserve les \emph{suggestions de l'IA}
+        (\texttt{ai\_suggested\_category}, \texttt{ai\_suggested\_priority},
+        \texttt{ai\_confidence}, \texttt{ai\_estimated\_hours}) à des fins de
+        transparence et d'évaluation des modèles.
+  \item \texttt{TicketHistory} matérialise une \emph{piste d'audit} : chaque
+        changement de statut, d'affectation ou de priorité y est enregistré.
+  \item La \texttt{Category} porte ses \emph{mots-clés} et son \emph{service par
+        défaut} : une source de vérité unique partagée par le classifieur et le
+        moteur d'affectation.
+\end{itemize}
+
+%==============================================================================
+\chapter{Fonctionnalités et cycle de vie}
+%==============================================================================
+
+\section{Gestion des tickets}
+Chaque ticket porte une référence unique générée automatiquement
+(\texttt{INC-00061}), un titre, une description, une catégorie, une priorité, un
+statut, un demandeur, un technicien affecté, des dates de création / mise à jour
+/ résolution et d'éventuelles pièces jointes.
+
+\subsection*{Priorités}
+Quatre niveaux : \textcolor{slate}{\textbf{Faible}}, \textcolor{sky}{\textbf{Moyenne}},
+\textcolor{amber}{\textbf{Élevée}}, \textcolor{rose}{\textbf{Critique}} — choisis
+par l'utilisateur ou proposés par l'IA.
+
+\subsection*{Cycle de vie d'un ticket}
+Le ticket suit une machine à états à huit statuts, illustrée
+figure~\ref{fig:lifecycle}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=8pt and 18pt]
+  \node[state, fill=sky!12, draw=sky] (open) {Ouvert};
+  \node[state, right=of open] (pend) {En attente\\d'affectation};
+  \node[state, right=of pend] (assig) {Affecté};
+  \node[state, right=of assig] (prog) {En cours de\\traitement};
+  \node[state, below=1.0cm of prog] (wait) {En attente\\d'information};
+  \node[state, left=of wait, fill=emerald!12, draw=emerald] (res) {Résolu};
+  \node[state, left=of res, fill=slate!15] (closed) {Fermé};
+  \node[state, below=0.9cm of open, fill=rose!12, draw=rose] (canc) {Annulé};
+
+  \draw[flow] (open) -- (pend);
+  \draw[flow] (pend) -- node[above, font=\tiny]{auto/manuel} (assig);
+  \draw[flow] (assig) -- (prog);
+  \draw[flow] (prog) -- (wait);
+  \draw[flow] (wait) to[bend left=12] (prog);
+  \draw[flow] (prog) |- (res);
+  \draw[flow] (res) -- (closed);
+  \draw[flow] (open) -- (canc);
+  \draw[flow] (assig) to[bend left=22] (canc);
+\end{tikzpicture}
+\caption{Cycle de vie d'un ticket (statuts et transitions principales).}
+\label{fig:lifecycle}
+\end{figure}
+
+\section{Affectation des tickets}
+L'affectation peut être \textbf{manuelle} (par l'administrateur) ou
+\textbf{automatique}. Le moteur \texttt{auto\_assign()} applique une stratégie
+simple et explicable : (1) restreindre aux techniciens disponibles non saturés,
+(2) privilégier ceux spécialisés dans la catégorie du ticket, (3) parmi eux,
+retenir le moins chargé (\emph{capacity-aware}).
+
+\section{Commentaires, historique et notifications}
+Chaque ticket accepte des commentaires (publics ou notes internes réservées aux
+techniciens/administrateurs), conserve l'historique complet de ses changements,
+et déclenche des notifications (in-app et e-mail) à la création, à l'affectation
+et au changement de statut.
+
+\section{Tableaux de bord}
+Trois tableaux de bord dédiés exposent des KPIs adaptés à chaque rôle :
+l'utilisateur suit ses demandes, le technicien sa charge et ses performances,
+l'administrateur pilote la plateforme globalement (volumes, répartitions,
+temps moyen de résolution, graphiques Chart.js).
+
+%==============================================================================
+\chapter{Fonctionnalité d'intelligence artificielle}
+%==============================================================================
+
+\infobox{Fonctionnalité IA}{Le moteur analyse le titre et la description d'un
+incident et propose automatiquement une \textbf{catégorie}, une
+\textbf{priorité}, un \textbf{service responsable} et un \textbf{délai de
+résolution estimé}.}
+
+\section{Architecture en trois couches}
+Le moteur (\texttt{ai\_classifier/engine.py}) est organisé en couches afin
+d'être utile à chaque étape de la vie du projet, y compris en l'absence de
+données d'entraînement.
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+  \item \textbf{Baseline par mots-clés} — toujours disponible, sans aucune
+        donnée : compte les mots-clés de chaque catégorie présents dans le texte.
+  \item \textbf{Modèles texte} (TF-IDF + régression logistique) — entraînés sur
+        un corpus français annoté \emph{et} sur les vrais tickets accumulés ;
+        prédisent la \textbf{catégorie} et la \textbf{priorité}.
+  \item \textbf{Modèles dataset} (Random Forest) — entraînés sur le jeu de
+        données fourni \texttt{it\_incident\_dataset.csv} (1\,200 incidents) ;
+        estiment le \textbf{délai de résolution}.
+\end{enumerate}
+
+Si les modèles entraînés sont absents, le moteur bascule automatiquement sur la
+baseline par mots-clés (dégradation gracieuse).
+
+\section{Pipeline de classification}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=10pt and 16pt]
+  \node[svc, fill=white] (in) {titre + description};
+  \node[box, right=of in] (tfidf) {TF-IDF\\\scriptsize vectorisation FR};
+  \node[box, right=of tfidf] (clf) {Régression\\logistique};
+  \node[box, above right=0.2cm and 1.2cm of clf] (cate) {Catégorie\\\scriptsize + confiance};
+  \node[box, below right=0.2cm and 1.2cm of clf] (prio) {Priorité};
+  \node[svc, right=2.4cm of cate] (serv) {Service\\\scriptsize via catégorie};
+  \node[box, right=2.4cm of prio, fill=sky!10, draw=sky] (rf) {Random Forest\\\scriptsize délai estimé (h)};
+  \node[svc, below right=0.5cm and 1.0cm of serv, fill=emerald!10, draw=emerald] (assign) {auto\_assign()\\\scriptsize technicien};
+
+  \draw[flow] (in) -- (tfidf);
+  \draw[flow] (tfidf) -- (clf);
+  \draw[flow] (clf) -- (cate);
+  \draw[flow] (clf) -- (prio);
+  \draw[flow] (cate) -- (serv);
+  \draw[flow] (prio) -- (rf);
+  \draw[flow] (serv) -- (assign);
+  \draw[flow] (cate.east) -- ++(0.3,0) |- (assign.west);
+\end{tikzpicture}
+\caption{Pipeline IA à la création d'un ticket.}
+\label{fig:aipipe}
+\end{figure}
+
+\noindent Les artefacts sont persistés avec \texttt{joblib} et un fichier
+\texttt{metadata.json} expose les métriques des modèles dans la console IA. La
+(ré)génération s'effectue via \texttt{python manage.py train\_ai}, exécutée
+automatiquement au démarrage du conteneur.
+
+%==============================================================================
+\chapter{Sécurité}
+%==============================================================================
+
+\infobox{Importance de la sécurité}{La plateforme manipule des incidents
+pouvant contenir des informations sensibles. Le contrôle d'accès est appliqué
+au niveau du rôle \emph{et} au niveau de chaque ligne de données.}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Contrôle d'accès au niveau ligne} : \texttt{Ticket.objects.for\_user()}
+        filtre les tickets selon le rôle (un utilisateur ne voit que ses
+        tickets, un technicien ses affectations, l'administrateur l'ensemble).
+  \item Authentification obligatoire pour toute action sur les tickets ;
+        permissions vérifiées \emph{côté serveur} (décorateurs et mixins).
+  \item Protection \textbf{CSRF} active ; validation serveur des formulaires.
+  \item \textbf{Uploads contrôlés} : taille maximale 5\,Mo et liste blanche
+        d'extensions autorisées.
+  \item \textbf{Secrets dans \texttt{.env}} (jamais committés, voir
+        \texttt{.gitignore}) ; \texttt{DEBUG=False} en production.
+  \item Durcissement en production : cookies sécurisés, HSTS,
+        \texttt{nosniff}, \texttt{X-Frame-Options: DENY}, redirection SSL.
+  \item Journalisation sans secret ; gestion explicite des erreurs.
+  \item Image Docker exécutée en utilisateur \emph{non-root} ; scan de
+        vulnérabilités Trivy en CI.
+\end{itemize}
+
+\infobox{Interdits}{Stocker des mots de passe en clair dans la base et publier
+le fichier \texttt{.env} sur GitHub sont strictement proscrits. Les mots de
+passe sont gérés (hachés) par le système d'authentification de Django.}
+
+%==============================================================================
+\chapter{Déploiement et CI/CD}
+%==============================================================================
+
+\section{Déploiement local et en production}
+En local, un simple \texttt{docker compose up -{}-build} démarre l'ensemble
+(web + PostgreSQL + Nginx). Les variables sensibles sont centralisées dans
+\texttt{.env} ; l'\texttt{entrypoint.sh} applique automatiquement les
+migrations, entraîne l'IA puis lance Gunicorn. En production, le mode debug est
+désactivé, la clé secrète et les identifiants de base proviennent de
+l'environnement, et Nginx sert les fichiers statiques et médias.
+
+\begin{lstlisting}[caption={Extrait du fichier \texttt{.env} (production).}]
+DEBUG=False
+SECRET_KEY=<cle_longue_et_aleatoire>
+DB_NAME=incidentops_db
+DB_USER=incidentops_user
+DB_PASSWORD=<mot_de_passe>
+DB_HOST=db
+DB_PORT=5432
+ALLOWED_HOSTS=mon-domaine.tld
+\end{lstlisting}
+
+\section{Pipeline CI/CD (GitHub Actions)}
+À chaque \emph{push} sur \texttt{main}, la pipeline enchaîne un job de tests et
+de qualité, puis — uniquement sur \texttt{main} — la construction et la
+publication de l'image Docker, suivies d'un scan de sécurité.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=8pt and 12pt]
+  \node[svc, fill=ink, text=white, draw=ink] (push) {Push\\\scriptsize main / PR};
+  \node[box, right=of push] (lint) {Lint\\\scriptsize ruff};
+  \node[box, right=of lint] (mig) {Migrations\\\scriptsize PostgreSQL};
+  \node[box, right=of mig] (test) {Tests\\\scriptsize Django};
+  \node[box, right=of test] (chk) {Check\\\scriptsize -{}-deploy};
+  \node[box, below=0.9cm of test, fill=emerald!10, draw=emerald] (build) {Build image\\\scriptsize Docker};
+  \node[svc, left=of build] (ghcr) {Push\\\scriptsize GHCR};
+  \node[box, right=of build, fill=amber!12, draw=amber] (trivy) {Scan Trivy\\\scriptsize HIGH/CRITICAL};
+
+  \draw[flow] (push) -- (lint);
+  \draw[flow] (lint) -- (mig);
+  \draw[flow] (mig) -- (test);
+  \draw[flow] (test) -- (chk);
+  \draw[flow] (chk.south) -- ++(0,-0.45) -| (build.north)
+        node[midway, above, font=\tiny, text=slate]{si tests OK \& main};
+  \draw[flow] (build) -- (ghcr);
+  \draw[flow] (build) -- (trivy);
+\end{tikzpicture}
+\caption{Pipeline d'intégration et de livraison continues (GitHub Actions).}
+\label{fig:cicd}
+\end{figure}
+
+%==============================================================================
+\chapter{Captures d'écran de l'application}
+%==============================================================================
+
+Cette section illustre l'application réalisée. Les images proviennent de
+l'environnement de démonstration peuplé par la commande \texttt{seed\_demo}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{img/01-connexion.png}
+\caption{Page de connexion : présentation du service à gauche, formulaire et
+comptes de démonstration à droite.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{img/02-dashboard-user.png}
+\caption{Tableau de bord utilisateur : KPIs personnels (total, en cours,
+résolus, ouverts) et liste des derniers tickets.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{img/03-nouveau-ticket.png}
+\caption{Déclaration d'un incident : l'IA propose en direct une catégorie, une
+priorité, un service et un délai estimé, applicables en un clic.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{img/04-ticket-detail.png}
+\caption{Détail d'un ticket : description, pièces jointes, commentaires, panneau
+d'analyse IA et historique des actions.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{img/05-base-connaissances.png}
+\caption{Base de connaissances : articles et solutions, avec recherche.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{img/06-dashboard-admin.png}
+\caption{Tableau de bord administrateur : vue d'ensemble (61 incidents, temps
+moyen de résolution), courbe des incidents créés et répartition par priorité.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{img/07-techniciens.png}
+\caption{Équipe technique : techniciens, spécialités et charge
+(actifs / résolus) — base de l'affectation automatique.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{img/08-categories.png}
+\caption{Catégories d'incidents : mots-clés et service par défaut, partagés par
+le classifieur IA et le moteur d'affectation.}
+\end{figure}
+
+%==============================================================================
+\chapter{Difficultés et conclusion}
+%==============================================================================
+
+\section{Difficultés rencontrées}
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Démarrage à froid de l'IA} : sans données, les modèles ML
+        n'existent pas. Résolu par une baseline par mots-clés et une bascule
+        automatique, puis un entraînement déclenché à la disponibilité des données.
+  \item \textbf{Cohérence classifieur / affectation} : éviter la duplication des
+        règles métier. Résolu en faisant porter mots-clés et service par la seule
+        entité \texttt{Category}.
+  \item \textbf{Sécurité multi-rôles} : garantir qu'un utilisateur ne voie que
+        ses tickets. Résolu par un filtrage au niveau du \emph{queryset}
+        (\texttt{for\_user}) plutôt que dans chaque vue.
+  \item \textbf{Reproductibilité du déploiement} : harmoniser dev (SQLite) et
+        prod (PostgreSQL). Résolu par une configuration pilotée par variables
+        d'environnement et l'orchestration Docker Compose.
+\end{itemize}
+
+\section{Conclusion et perspectives}
+IncidentOps Campus couvre le cycle complet d'un incident — déclaration,
+classification automatique par IA, affectation au technicien, traitement,
+commentaires, changements de statut, résolution, fermeture et pilotage par
+tableaux de bord. Le projet démontre la maîtrise de Django, de la conception de
+bases de données, de l'authentification et de la gestion des rôles, de la
+sécurité, de la conteneurisation et de la CI/CD, ainsi que l'intégration d'une
+fonctionnalité intelligente réellement utile.
+
+\medskip
+\noindent\textbf{Perspectives :} chatbot d'aide à la déclaration, suggestion
+automatique de solution depuis la base de connaissances, détection d'incidents
+similaires ou récurrents, prédiction plus fine du temps de résolution, et
+déploiement continu vers une machine virtuelle.
+
+\vfill
+\begin{center}
+\textcolor{slate}{\rule{0.4\linewidth}{0.4pt}}\\[4pt]
+{\small\color{slate} Anas AIT ALI \quad\&\quad Maryem EL MANSOURI — Encadrant : Prof. Bousselham}
+\end{center}
+
+\end{document}

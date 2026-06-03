@@ -3,12 +3,26 @@
 import json
 
 from django.contrib.auth.decorators import login_required
+from django.db import connection
 from django.db.models import Avg, Count, F, FloatField
 from django.db.models.functions import TruncDate
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 
 from tickets.models import Ticket
+
+
+@never_cache
+def healthcheck(request):
+    """Liveness/readiness probe for load balancers and Docker healthchecks."""
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        return JsonResponse({"status": "ok", "database": "ok"})
+    except Exception:
+        return JsonResponse({"status": "error", "database": "down"}, status=503)
 
 
 def landing(request):

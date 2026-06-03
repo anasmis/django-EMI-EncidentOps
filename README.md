@@ -85,7 +85,7 @@ python -m venv venv
 # Windows: venv\Scripts\activate   |   Linux/Mac: source venv/bin/activate
 pip install -r requirements.txt
 
-cp .env.example .env          # DEBUG=True, DB_HOST vide → SQLite
+# Pour le dev local, mettez dans .env :  DEBUG=True  et  DB_HOST=  (vide → SQLite)
 
 python manage.py migrate
 python manage.py seed_demo --tickets 60   # données de démonstration
@@ -107,13 +107,20 @@ Ouvrez http://127.0.0.1:8000
 
 ## 🐳 Déploiement avec Docker Compose (PostgreSQL + Nginx + Gunicorn)
 
-```bash
-cp .env.example .env
-# Éditez .env : DEBUG=False, SECRET_KEY long et aléatoire,
-# DB_PASSWORD, ALLOWED_HOSTS=votre-domaine, SEED_ON_START=true (1er lancement)
+Un seul fichier **`.env`** contient toute la configuration (secrets déjà
+générés). Éditez uniquement `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS` pour y
+mettre l'IP publique ou le domaine de votre serveur :
 
-docker compose up --build
+```bash
+# 1) ouvrez .env et remplacez CHANGE-ME-EC2-PUBLIC-IP par votre IP/domaine
+# 2) lancez la stack (web + PostgreSQL + Nginx + Gunicorn)
+docker compose up --build -d
+docker compose logs -f web        # suit migrations, superuser, IA
 ```
+
+Au premier démarrage, l'entrypoint applique les migrations, crée le compte
+administrateur (`DJANGO_SUPERUSER_*`), collecte les fichiers statiques, seed les
+données de démo (`SEED_ON_START=true`) et (ré)entraîne l'IA.
 
 L'application est servie sur **http://localhost** (Nginx → Gunicorn).
 Les migrations et l'entraînement IA s'exécutent automatiquement au démarrage

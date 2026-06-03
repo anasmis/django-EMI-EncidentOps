@@ -19,10 +19,19 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
+      # DB credentials use the SAME interpolated defaults as the `db` service
+      # so the two can never drift apart, even if .env is incomplete.
+      DB_NAME: ${DB_NAME:-incidentops_db}
+      DB_USER: ${DB_USER:-incidentops_user}
+      DB_PASSWORD: ${DB_PASSWORD:-incidentops_pwd}
       DB_HOST: db
       DB_PORT: 5432
       TRAIN_AI_ON_START: "true"
       SEED_ON_START: "${SEED_ON_START:-false}"
+      # First-boot admin account (optional but recommended).
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:-}
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-}
     volumes:
       - media:/app/media
       - static:/app/staticfiles
@@ -31,6 +40,12 @@ services:
         condition: service_healthy
     expose:
       - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/health/"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
 
   nginx:
     image: nginx:1.27-alpine
@@ -42,7 +57,8 @@ services:
       - media:/app/media:ro
       - static:/app/staticfiles:ro
     depends_on:
-      - web
+      web:
+        condition: service_healthy
 
 volumes:
   pgdata:

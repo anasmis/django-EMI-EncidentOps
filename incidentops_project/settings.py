@@ -9,6 +9,7 @@ is ever committed to the repository.
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -25,14 +26,22 @@ env_file = BASE_DIR / ".env"
 if env_file.exists():
     environ.Env.read_env(env_file)
 
-SECRET_KEY = env(
-    "SECRET_KEY",
-    default="django-insecure-dev-key-change-me-in-production-0123456789",
-)
-
 DEBUG = env("DEBUG")
 
+_DEV_SECRET = "django-insecure-dev-key-change-me-in-production-0123456789"
+SECRET_KEY = env("SECRET_KEY", default=_DEV_SECRET if DEBUG else "")
+
+# Fail-fast in production: refuse to boot with a missing/insecure secret.
+if not DEBUG and (not SECRET_KEY or SECRET_KEY == _DEV_SECRET):
+    raise ImproperlyConfigured(
+        "SECRET_KEY must be set to a strong, unique value when DEBUG=False."
+    )
+
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
+if not DEBUG and ALLOWED_HOSTS in ([], ["localhost", "127.0.0.1"]):
+    raise ImproperlyConfigured(
+        "ALLOWED_HOSTS must list your production host(s) when DEBUG=False."
+    )
 
 CSRF_TRUSTED_ORIGINS = env(
     "CSRF_TRUSTED_ORIGINS",
@@ -105,8 +114,9 @@ WSGI_APPLICATION = "incidentops_project.wsgi.application"
 # ---------------------------------------------------------------------------
 # Database
 # ---------------------------------------------------------------------------
-# Use PostgreSQL when DB_HOST is configured (Docker / production); otherwise
-# fall back to SQLite for quick local development.
+# PostgreSQL whenever DB_HOST is configured (Docker / production). SQLite is
+# only permitted for local development (DEBUG=True); in production a missing
+# database configuration is a hard error rather than a silent fallback.
 if env("DB_HOST", default=""):
     DATABASES = {
         "default": {
@@ -116,15 +126,25 @@ if env("DB_HOST", default=""):
             "PASSWORD": env("DB_PASSWORD", default=""),
             "HOST": env("DB_HOST"),
             "PORT": env("DB_PORT", default="5432"),
+            # Persistent connections + server-side health checks.
+            "CONN_MAX_AGE": env.int("DB_CONN_MAX_AGE", default=60),
+            "CONN_HEALTH_CHECKS": True,
         }
     }
-else:
+    if not DATABASES["default"]["PASSWORD"]:
+        raise ImproperlyConfigured("DB_PASSWORD must be set when using PostgreSQL.")
+elif DEBUG:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+else:
+    raise ImproperlyConfigured(
+        "A PostgreSQL database (DB_HOST, DB_NAME, DB_USER, DB_PASSWORD) must be "
+        "configured when DEBUG=False."
+    )
 
 # ---------------------------------------------------------------------------
 # Authentication

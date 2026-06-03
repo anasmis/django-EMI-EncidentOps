@@ -57,6 +57,9 @@ jobs:
       - name: Run migrations
         run: python manage.py migrate --noinput
 
+      - name: Collect static (builds the manifest used during template rendering)
+        run: python manage.py collectstatic --noinput
+
       - name: Run tests
         run: python manage.py test --verbosity 2
 
