@@ -139,7 +139,8 @@ d'une plateforme de gestion des incidents}\\[6pt]
 \textcolor{slate}{\bfseries Encadré par} & Prof. Bousselham \\
 \textcolor{slate}{\bfseries Technologie} & Django 5 -- Python -- scikit-learn -- Docker \\
 \textcolor{slate}{\bfseries Orientation} & Développement Web, Support IT, DevOps, CI/CD \\
-\textcolor{slate}{\bfseries Livrables} & Code source, rapport, démonstration, déploiement \\
+\textcolor{slate}{\bfseries Déploiement} & \url{http://13.51.175.182/} \quad(AWS EC2 -- Nginx) \\
+\textcolor{slate}{\bfseries Dépôt GitHub} & \url{https://github.com/anasmis/django-EMI-EncidentOps} \\
 \end{tabularx}};
 \end{tikzpicture}
 
@@ -157,7 +158,7 @@ d'une plateforme de gestion des incidents}\\[6pt]
 \thispagestyle{fancy}
 
 %==============================================================================
-\chapter{Introduction générale}
+\chapter{Contexte et problématique}
 %==============================================================================
 
 Dans les établissements universitaires comme dans les entreprises, les
@@ -177,11 +178,11 @@ automatiquement} (catégorie, priorité, service, délai estimé), au moteur
 d'\textbf{affectation} de le router vers le bon technicien, et aux responsables
 de \textbf{piloter} l'ensemble grâce à des tableaux de bord et des rapports.
 
-Ce rapport présente le contexte et la problématique, l'analyse des besoins et
-des acteurs, l'architecture technique et son mode de construction, la
-fonctionnalité d'intelligence artificielle, les mesures de sécurité, la
-stratégie de déploiement et la chaîne d'intégration continue, le tout illustré
-par des captures d'écran de l'application réalisée.
+Ce rapport suit le même fil que la soutenance : contexte et problématique,
+objectifs et périmètre, analyse des besoins, architecture technique,
+fonctionnalités utilisateur, intelligence artificielle, administration et
+sécurité, puis déploiement sur AWS EC2 avec Nginx et intégration continue,
+avant les difficultés rencontrées et le bilan.
 
 \section{Contexte du projet}
 La gestion manuelle des incidents engendre plusieurs difficultés récurrentes :
@@ -205,15 +206,19 @@ prioriser automatiquement les incidents ?}
   \item comment suivre le cycle de vie complet d'un ticket et mesurer le temps de résolution ?
   \item comment protéger les données et les accès selon les rôles ?
   \item comment intégrer une fonctionnalité d'IA réellement utile ?
-  \item comment déployer l'application et automatiser tests et build via une CI/CD ?
+  \item comment déployer l'application (AWS EC2, Nginx) et automatiser tests et build via une CI/CD ?
 \end{itemize}
 
-\section{Objectifs}
-\subsection*{Objectif général}
-Développer une plateforme web avec Django assurant la gestion complète des
-incidents informatiques dans un environnement universitaire ou professionnel.
+%==============================================================================
+\chapter{Objectifs et périmètre}
+%==============================================================================
 
-\subsection*{Objectifs spécifiques}
+\section{Objectif général}
+Développer une plateforme web avec Django assurant la gestion complète des
+incidents informatiques dans un environnement universitaire ou professionnel,
+de la déclaration jusqu'au pilotage, et la mettre réellement en production.
+
+\section{Objectifs spécifiques}
 \begin{itemize}[leftmargin=1.4em, itemsep=1pt]
   \item concevoir une architecture Django modulaire et propre ;
   \item gérer l'inscription, la connexion et les permissions par rôle ;
@@ -224,11 +229,23 @@ incidents informatiques dans un environnement universitaire ou professionnel.
   \item intégrer une fonctionnalité d'intelligence artificielle ;
   \item appliquer les bonnes pratiques de sécurité web ;
   \item conteneuriser avec Docker et orchestrer avec Docker Compose ;
+  \item déployer sur une instance AWS EC2 servie par Nginx ;
   \item mettre en place une pipeline CI/CD avec GitHub Actions.
 \end{itemize}
 
+\section{Périmètre et livrables}
+Le périmètre couvre le cycle complet de l'incident pour quatre rôles (visiteur,
+utilisateur, technicien, administrateur), l'IA d'aide à la décision,
+l'administration et le reporting, ainsi que l'industrialisation
+(conteneurisation, CI/CD, déploiement). Le paiement, la facturation et les
+applications mobiles natives sont hors périmètre.
+
+\infobox{Livrables}{Code source (\url{https://github.com/anasmis/django-EMI-EncidentOps}),
+ce rapport, la présentation de soutenance, et une \textbf{application déployée en
+ligne} sur AWS EC2 : \url{http://13.51.175.182/}.}
+
 %==============================================================================
-\chapter{Analyse des besoins et acteurs}
+\chapter{Analyse des besoins}
 %==============================================================================
 
 \section{Identification des acteurs}
@@ -324,12 +341,13 @@ celles d'un technicien.
 \end{figure}
 
 %==============================================================================
-\chapter{Architecture du système}
+\chapter{Architecture technique}
 %==============================================================================
 
 Cette section décrit \emph{comment la plateforme est construite}, depuis
-l'organisation logique du code Django jusqu'à l'architecture physique de
-déploiement.
+l'organisation logique du code Django jusqu'au modèle de données et aux choix
+technologiques. L'architecture physique de déploiement (EC2, Nginx) est
+détaillée au chapitre~\ref{chap:deploiement}.
 
 \section{Architecture logicielle modulaire}
 Le projet suit le découpage Django en applications autonomes : chaque
@@ -387,79 +405,7 @@ templates/  static/  media/
 Dockerfile  docker-compose.yml  nginx/  .github/workflows/
 \end{lstlisting}
 
-\section{Architecture de déploiement (comment c'est construit)}
-En production, l'application est conteneurisée et orchestrée par Docker Compose.
-Trois services collaborent : \textbf{Nginx} (reverse proxy et service des
-fichiers statiques/médias), \textbf{Gunicorn} servant l'application Django
-(processus \texttt{web}), et \textbf{PostgreSQL} pour la persistance. Les
-fichiers statiques et médias sont partagés via des volumes Docker.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=12pt and 22pt]
-  \node[svc, fill=white, draw=slate] (cli) {Navigateur\\\scriptsize HTTP/HTTPS};
-
-  % compose boundary
-  \node[svc, right=1.4cm of cli, fill=emerald!10, draw=emerald] (nginx)
-       {\textbf{Nginx} :80\\\scriptsize reverse proxy\\\scriptsize static / media};
-  \node[box, right=1.6cm of nginx, minimum height=1.5cm] (web)
-       {\textbf{web} (Gunicorn)\\\scriptsize Django 5 · 3 workers\\\scriptsize :8000};
-  \node[db, right=1.6cm of web] (db) {\textbf{db}\\\scriptsize PostgreSQL 16};
-
-  \node[svc, below=1.5cm of nginx, fill=slatelight] (vstatic) {volume\\\scriptsize static};
-  \node[svc, below=1.5cm of web, fill=slatelight] (vmedia) {volume\\\scriptsize media};
-  \node[db, below=1.5cm of db, draw=sky] (vpg) {volume\\\scriptsize pgdata};
-
-  \draw[flow] (cli) -- (nginx);
-  \draw[flow] (nginx) -- node[above, font=\tiny, text=slate]{proxy} (web);
-  \draw[flow] (web) -- node[above, font=\tiny, text=slate]{SQL} (db);
-  \draw[flow, dashed] (nginx) -- (vstatic);
-  \draw[flow, dashed] (web) -- (vmedia);
-  \draw[flow, dashed] (nginx) |- (vmedia);
-  \draw[flow, dashed] (db) -- (vpg);
-
-  % dotted boundary
-  \begin{scope}[on background layer]
-    \node[draw=indigo, dashed, rounded corners=6pt, line width=1pt,
-          fit=(nginx)(web)(db)(vstatic)(vmedia)(vpg),
-          inner sep=12pt, label={[text=indigo, font=\small\bfseries]north:Docker Compose}] {};
-  \end{scope}
-\end{tikzpicture}
-\caption{Architecture de déploiement Docker Compose : Nginx $\rightarrow$ Gunicorn/Django $\rightarrow$ PostgreSQL, avec volumes persistants.}
-\label{fig:deploy}
-\end{figure}
-
-\noindent\textbf{Construction (\emph{build}).} L'image est définie par un
-\texttt{Dockerfile} multi-étapes basé sur \texttt{python:3.11-slim} :
-installation des dépendances système (psycopg2, Pillow), installation des
-paquets Python, collecte des fichiers statiques au moment du build, création
-d'un utilisateur non-root pour la sécurité, puis lancement via un
-\texttt{entrypoint.sh} qui exécute les migrations et l'entraînement de l'IA
-avant de démarrer Gunicorn.
-
-\section{Choix technologiques}
-\renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\linewidth}{@{}>{\bfseries}lX@{}}
-\toprule
-Couche & Technologie retenue \\
-\midrule
-Backend & Django 5.0 · Django REST Framework \\
-Frontend & Templates Django · Tailwind CSS · Alpine.js · Chart.js \\
-Base de données & PostgreSQL 16 (production) · SQLite (développement) \\
-Authentification / rôles & Système d'authentification Django · modèle User personnalisé \\
-Intelligence artificielle & Python · scikit-learn · pandas · TF-IDF · joblib \\
-Fichiers & Django Media (pièces jointes), WhiteNoise (statiques) \\
-Notifications & Backend e-mail Django · notifications internes \\
-Serveur / proxy & Gunicorn (WSGI) · Nginx (reverse proxy) \\
-Conteneurisation & Docker · Docker Compose \\
-CI/CD & GitHub Actions · GitHub Container Registry · Trivy \\
-\bottomrule
-\end{tabularx}
-
-%==============================================================================
-\chapter{Modèle de données}
-%==============================================================================
-
+\section{Modèle de données}
 Le domaine est modélisé autour de l'entité centrale \texttt{Ticket}, reliée aux
 utilisateurs (demandeur et technicien), à une catégorie, et entourée de ses
 commentaires, de son historique d'audit et de ses pièces jointes.
@@ -467,14 +413,6 @@ commentaires, de son historique d'audit et de ses pièces jointes.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[every node/.style={font=\scriptsize}]
-  % helper macro for an entity box with title + attribute list
-  \newcommand{\entity}[4]{%
-    \node[ent, anchor=north] (#1) at (#2) {%
-      \begin{tabular}{@{}p{#4}@{}}
-      \cellcolor{indigo}\color{white}\bfseries #3
-      \end{tabular}};
-  }
-
   % User
   \node[ent] (user) at (-5.2,3) {\begin{tabular}{@{}p{2.6cm}@{}}
     \cellcolor{indigo}\color{white}\bfseries User\\\hline
@@ -543,8 +481,28 @@ commentaires, de son historique d'audit et de ses pièces jointes.
         moteur d'affectation.
 \end{itemize}
 
+\section{Choix technologiques}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}lX@{}}
+\toprule
+Couche & Technologie retenue \\
+\midrule
+Backend & Django 5.0 · Django REST Framework \\
+Frontend & Templates Django · Tailwind CSS · Alpine.js · Chart.js \\
+Base de données & PostgreSQL 16 (production) · SQLite (développement) \\
+Authentification / rôles & Système d'authentification Django · modèle User personnalisé \\
+Intelligence artificielle & Python · scikit-learn · pandas · TF-IDF · joblib \\
+Fichiers & Django Media (pièces jointes), WhiteNoise (statiques) \\
+Notifications & Backend e-mail Django · notifications internes \\
+Serveur / proxy & Gunicorn (WSGI) · Nginx (reverse proxy) \\
+Conteneurisation & Docker · Docker Compose \\
+Hébergement & AWS EC2 (Ubuntu) \\
+CI/CD & GitHub Actions · GitHub Container Registry · Trivy \\
+\bottomrule
+\end{tabularx}
+
 %==============================================================================
-\chapter{Fonctionnalités et cycle de vie}
+\chapter{Fonctionnalités utilisateur}
 %==============================================================================
 
 \section{Gestion des tickets}
@@ -601,160 +559,10 @@ techniciens/administrateurs), conserve l'historique complet de ses changements,
 et déclenche des notifications (in-app et e-mail) à la création, à l'affectation
 et au changement de statut.
 
-\section{Tableaux de bord}
-Trois tableaux de bord dédiés exposent des KPIs adaptés à chaque rôle :
-l'utilisateur suit ses demandes, le technicien sa charge et ses performances,
-l'administrateur pilote la plateforme globalement (volumes, répartitions,
-temps moyen de résolution, graphiques Chart.js).
-
-%==============================================================================
-\chapter{Fonctionnalité d'intelligence artificielle}
-%==============================================================================
-
-\infobox{Fonctionnalité IA}{Le moteur analyse le titre et la description d'un
-incident et propose automatiquement une \textbf{catégorie}, une
-\textbf{priorité}, un \textbf{service responsable} et un \textbf{délai de
-résolution estimé}.}
-
-\section{Architecture en trois couches}
-Le moteur (\texttt{ai\_classifier/engine.py}) est organisé en couches afin
-d'être utile à chaque étape de la vie du projet, y compris en l'absence de
-données d'entraînement.
-
-\begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
-  \item \textbf{Baseline par mots-clés} — toujours disponible, sans aucune
-        donnée : compte les mots-clés de chaque catégorie présents dans le texte.
-  \item \textbf{Modèles texte} (TF-IDF + régression logistique) — entraînés sur
-        un corpus français annoté \emph{et} sur les vrais tickets accumulés ;
-        prédisent la \textbf{catégorie} et la \textbf{priorité}.
-  \item \textbf{Modèles dataset} (Random Forest) — entraînés sur le jeu de
-        données fourni \texttt{it\_incident\_dataset.csv} (1\,200 incidents) ;
-        estiment le \textbf{délai de résolution}.
-\end{enumerate}
-
-Si les modèles entraînés sont absents, le moteur bascule automatiquement sur la
-baseline par mots-clés (dégradation gracieuse).
-
-\section{Pipeline de classification}
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=10pt and 16pt]
-  \node[svc, fill=white] (in) {titre + description};
-  \node[box, right=of in] (tfidf) {TF-IDF\\\scriptsize vectorisation FR};
-  \node[box, right=of tfidf] (clf) {Régression\\logistique};
-  \node[box, above right=0.2cm and 1.2cm of clf] (cate) {Catégorie\\\scriptsize + confiance};
-  \node[box, below right=0.2cm and 1.2cm of clf] (prio) {Priorité};
-  \node[svc, right=2.4cm of cate] (serv) {Service\\\scriptsize via catégorie};
-  \node[box, right=2.4cm of prio, fill=sky!10, draw=sky] (rf) {Random Forest\\\scriptsize délai estimé (h)};
-  \node[svc, below right=0.5cm and 1.0cm of serv, fill=emerald!10, draw=emerald] (assign) {auto\_assign()\\\scriptsize technicien};
-
-  \draw[flow] (in) -- (tfidf);
-  \draw[flow] (tfidf) -- (clf);
-  \draw[flow] (clf) -- (cate);
-  \draw[flow] (clf) -- (prio);
-  \draw[flow] (cate) -- (serv);
-  \draw[flow] (prio) -- (rf);
-  \draw[flow] (serv) -- (assign);
-  \draw[flow] (cate.east) -- ++(0.3,0) |- (assign.west);
-\end{tikzpicture}
-\caption{Pipeline IA à la création d'un ticket.}
-\label{fig:aipipe}
-\end{figure}
-
-\noindent Les artefacts sont persistés avec \texttt{joblib} et un fichier
-\texttt{metadata.json} expose les métriques des modèles dans la console IA. La
-(ré)génération s'effectue via \texttt{python manage.py train\_ai}, exécutée
-automatiquement au démarrage du conteneur.
-
-%==============================================================================
-\chapter{Sécurité}
-%==============================================================================
-
-\infobox{Importance de la sécurité}{La plateforme manipule des incidents
-pouvant contenir des informations sensibles. Le contrôle d'accès est appliqué
-au niveau du rôle \emph{et} au niveau de chaque ligne de données.}
-
-\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
-  \item \textbf{Contrôle d'accès au niveau ligne} : \texttt{Ticket.objects.for\_user()}
-        filtre les tickets selon le rôle (un utilisateur ne voit que ses
-        tickets, un technicien ses affectations, l'administrateur l'ensemble).
-  \item Authentification obligatoire pour toute action sur les tickets ;
-        permissions vérifiées \emph{côté serveur} (décorateurs et mixins).
-  \item Protection \textbf{CSRF} active ; validation serveur des formulaires.
-  \item \textbf{Uploads contrôlés} : taille maximale 5\,Mo et liste blanche
-        d'extensions autorisées.
-  \item \textbf{Secrets dans \texttt{.env}} (jamais committés, voir
-        \texttt{.gitignore}) ; \texttt{DEBUG=False} en production.
-  \item Durcissement en production : cookies sécurisés, HSTS,
-        \texttt{nosniff}, \texttt{X-Frame-Options: DENY}, redirection SSL.
-  \item Journalisation sans secret ; gestion explicite des erreurs.
-  \item Image Docker exécutée en utilisateur \emph{non-root} ; scan de
-        vulnérabilités Trivy en CI.
-\end{itemize}
-
-\infobox{Interdits}{Stocker des mots de passe en clair dans la base et publier
-le fichier \texttt{.env} sur GitHub sont strictement proscrits. Les mots de
-passe sont gérés (hachés) par le système d'authentification de Django.}
-
-%==============================================================================
-\chapter{Déploiement et CI/CD}
-%==============================================================================
-
-\section{Déploiement local et en production}
-En local, un simple \texttt{docker compose up -{}-build} démarre l'ensemble
-(web + PostgreSQL + Nginx). Les variables sensibles sont centralisées dans
-\texttt{.env} ; l'\texttt{entrypoint.sh} applique automatiquement les
-migrations, entraîne l'IA puis lance Gunicorn. En production, le mode debug est
-désactivé, la clé secrète et les identifiants de base proviennent de
-l'environnement, et Nginx sert les fichiers statiques et médias.
-
-\begin{lstlisting}[caption={Extrait du fichier \texttt{.env} (production).}]
-DEBUG=False
-SECRET_KEY=<cle_longue_et_aleatoire>
-DB_NAME=incidentops_db
-DB_USER=incidentops_user
-DB_PASSWORD=<mot_de_passe>
-DB_HOST=db
-DB_PORT=5432
-ALLOWED_HOSTS=mon-domaine.tld
-\end{lstlisting}
-
-\section{Pipeline CI/CD (GitHub Actions)}
-À chaque \emph{push} sur \texttt{main}, la pipeline enchaîne un job de tests et
-de qualité, puis — uniquement sur \texttt{main} — la construction et la
-publication de l'image Docker, suivies d'un scan de sécurité.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=8pt and 12pt]
-  \node[svc, fill=ink, text=white, draw=ink] (push) {Push\\\scriptsize main / PR};
-  \node[box, right=of push] (lint) {Lint\\\scriptsize ruff};
-  \node[box, right=of lint] (mig) {Migrations\\\scriptsize PostgreSQL};
-  \node[box, right=of mig] (test) {Tests\\\scriptsize Django};
-  \node[box, right=of test] (chk) {Check\\\scriptsize -{}-deploy};
-  \node[box, below=0.9cm of test, fill=emerald!10, draw=emerald] (build) {Build image\\\scriptsize Docker};
-  \node[svc, left=of build] (ghcr) {Push\\\scriptsize GHCR};
-  \node[box, right=of build, fill=amber!12, draw=amber] (trivy) {Scan Trivy\\\scriptsize HIGH/CRITICAL};
-
-  \draw[flow] (push) -- (lint);
-  \draw[flow] (lint) -- (mig);
-  \draw[flow] (mig) -- (test);
-  \draw[flow] (test) -- (chk);
-  \draw[flow] (chk.south) -- ++(0,-0.45) -| (build.north)
-        node[midway, above, font=\tiny, text=slate]{si tests OK \& main};
-  \draw[flow] (build) -- (ghcr);
-  \draw[flow] (build) -- (trivy);
-\end{tikzpicture}
-\caption{Pipeline d'intégration et de livraison continues (GitHub Actions).}
-\label{fig:cicd}
-\end{figure}
-
-%==============================================================================
-\chapter{Captures d'écran de l'application}
-%==============================================================================
-
-Cette section illustre l'application réalisée. Les images proviennent de
-l'environnement de démonstration peuplé par la commande \texttt{seed\_demo}.
+\section{L'application côté utilisateur}
+Les figures suivantes illustrent le parcours utilisateur, de la connexion à la
+consultation d'un ticket, sur l'environnement de démonstration peuplé par la
+commande \texttt{seed\_demo}.
 
 \begin{figure}[H]
 \centering
@@ -790,6 +598,78 @@ d'analyse IA et historique des actions.}
 \caption{Base de connaissances : articles et solutions, avec recherche.}
 \end{figure}
 
+%==============================================================================
+\chapter{Intelligence artificielle}
+%==============================================================================
+
+\infobox{Fonctionnalité IA}{Le moteur analyse le titre et la description d'un
+incident et propose automatiquement une \textbf{catégorie}, une
+\textbf{priorité}, un \textbf{service responsable} et un \textbf{délai de
+résolution estimé}.}
+
+\section{Architecture en trois couches}
+Le moteur (\texttt{ai\_classifier/engine.py}) est organisé en couches afin
+d'être utile à chaque étape de la vie du projet, y compris en l'absence de
+données d'entraînement.
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+  \item \textbf{Baseline par mots-clés} — toujours disponible, sans aucune
+        donnée : compte les mots-clés de chaque catégorie présents dans le texte.
+  \item \textbf{Modèles texte} (TF-IDF + régression logistique) — entraînés sur
+        un corpus français annoté \emph{et} sur les vrais tickets accumulés ;
+        prédisent la \textbf{catégorie} et la \textbf{priorité}.
+  \item \textbf{Modèles dataset} (Random Forest) — entraînés sur le jeu de
+        données fourni \texttt{it\_incident\_dataset.csv} (1\,200 incidents) ;
+        estiment le \textbf{délai de résolution}.
+\end{enumerate}
+
+Si les modèles entraînés sont absents, le moteur bascule automatiquement sur la
+baseline par mots-clés (dégradation gracieuse).
+
+\section{Pipeline de classification}
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=8pt and 12pt]
+  \node[svc, fill=white] (in) {titre +\\description};
+  \node[box, right=of in] (tfidf) {TF-IDF\\\scriptsize vectorisation FR};
+  \node[box, right=of tfidf] (clf) {Régression\\logistique};
+  \node[box, above right=0.15cm and 0.9cm of clf] (cate) {Catégorie\\\scriptsize + confiance};
+  \node[box, below right=0.15cm and 0.9cm of clf] (prio) {Priorité};
+  \node[svc, right=1.2cm of cate] (serv) {Service\\\scriptsize via catégorie};
+  \node[box, right=1.2cm of prio, fill=sky!10, draw=sky] (rf) {Random Forest\\\scriptsize délai estimé (h)};
+  \node[svc, below right=0.4cm and 0.8cm of serv, fill=emerald!10, draw=emerald] (assign) {auto\_assign()\\\scriptsize technicien};
+
+  \draw[flow] (in) -- (tfidf);
+  \draw[flow] (tfidf) -- (clf);
+  \draw[flow] (clf) -- (cate);
+  \draw[flow] (clf) -- (prio);
+  \draw[flow] (cate) -- (serv);
+  \draw[flow] (prio) -- (rf);
+  \draw[flow] (serv) -- (assign);
+  \draw[flow] (cate.east) -- ++(0.3,0) |- (assign.west);
+\end{tikzpicture}}
+\caption{Pipeline IA à la création d'un ticket.}
+\label{fig:aipipe}
+\end{figure}
+
+\noindent Les artefacts sont persistés avec \texttt{joblib} et un fichier
+\texttt{metadata.json} expose les métriques des modèles dans la console IA. La
+(ré)génération s'effectue via \texttt{python manage.py train\_ai}, exécutée
+automatiquement au démarrage du conteneur.
+
+%==============================================================================
+\chapter{Administration et sécurité}
+%==============================================================================
+
+\section{Administration de la plateforme}
+L'administrateur dispose d'un tableau de bord global et d'écrans dédiés pour
+gérer le catalogue d'incidents, les techniciens et les catégories. Trois
+tableaux de bord exposent des KPIs adaptés à chaque rôle : l'utilisateur suit
+ses demandes, le technicien sa charge et ses performances, l'administrateur
+pilote la plateforme globalement (volumes, répartitions, temps moyen de
+résolution, graphiques Chart.js).
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth]{img/06-dashboard-admin.png}
@@ -811,11 +691,185 @@ moyen de résolution), courbe des incidents créés et répartition par priorit�
 le classifieur IA et le moteur d'affectation.}
 \end{figure}
 
+\section{Sécurité applicative}
+\infobox{Importance de la sécurité}{La plateforme manipule des incidents
+pouvant contenir des informations sensibles. Le contrôle d'accès est appliqué
+au niveau du rôle \emph{et} au niveau de chaque ligne de données.}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Contrôle d'accès au niveau ligne} : \texttt{Ticket.objects.for\_user()}
+        filtre les tickets selon le rôle (un utilisateur ne voit que ses
+        tickets, un technicien ses affectations, l'administrateur l'ensemble).
+  \item Authentification obligatoire pour toute action sur les tickets ;
+        permissions vérifiées \emph{côté serveur} (décorateurs et mixins).
+  \item Protection \textbf{CSRF} active ; validation serveur des formulaires.
+  \item \textbf{Uploads contrôlés} : taille maximale 5\,Mo et liste blanche
+        d'extensions autorisées.
+  \item \textbf{Secrets dans \texttt{.env}} (jamais committés, voir
+        \texttt{.gitignore}) ; \texttt{DEBUG=False} en production.
+  \item Durcissement en production : cookies sécurisés, HSTS,
+        \texttt{nosniff}, \texttt{X-Frame-Options: DENY}, redirection SSL.
+  \item Journalisation sans secret ; gestion explicite des erreurs.
+  \item Image Docker exécutée en utilisateur \emph{non-root} ; scan de
+        vulnérabilités Trivy en CI.
+\end{itemize}
+
+\infobox{Interdits}{Stocker des mots de passe en clair dans la base et publier
+le fichier \texttt{.env} sur GitHub sont strictement proscrits. Les mots de
+passe sont gérés (hachés) par le système d'authentification de Django.}
+
 %==============================================================================
-\chapter{Difficultés et conclusion}
+\chapter{Déploiement : EC2, Nginx et CI/CD}
+\label{chap:deploiement}
 %==============================================================================
 
-\section{Difficultés rencontrées}
+\infobox{Application en ligne}{La plateforme est déployée en production sur une
+instance \textbf{AWS EC2} et servie par \textbf{Nginx} :
+\url{http://13.51.175.182/}. \\ Code source :
+\url{https://github.com/anasmis/django-EMI-EncidentOps}.}
+
+\section{Déploiement sur AWS EC2}
+L'application est hébergée sur une instance \textbf{Amazon EC2} (Ubuntu). Le
+\emph{Security Group} de l'instance n'ouvre que les ports strictement
+nécessaires : \texttt{22} (SSH d'administration) et \texttt{80} (HTTP public).
+Sur la machine, \textbf{Docker Compose} orchestre trois conteneurs : Nginx,
+l'application Django servie par Gunicorn, et PostgreSQL. L'image applicative est
+construite par la CI puis \emph{tirée} sur l'instance depuis le GitHub Container
+Registry (\texttt{docker compose pull}), garantissant un déploiement identique à
+ce qui a été testé.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=12pt and 22pt]
+  \node[svc, fill=white, draw=slate] (cli) {Navigateur\\\scriptsize HTTP :80};
+
+  \node[svc, right=1.4cm of cli, fill=emerald!10, draw=emerald] (nginx)
+       {\textbf{Nginx} :80\\\scriptsize reverse proxy\\\scriptsize static / media};
+  \node[box, right=1.4cm of nginx, minimum height=1.5cm] (web)
+       {\textbf{web} (Gunicorn)\\\scriptsize Django 5 · 3 workers\\\scriptsize :8000};
+  \node[db, right=1.4cm of web] (db) {\textbf{db}\\\scriptsize PostgreSQL 16};
+
+  \node[svc, below=1.5cm of nginx, fill=slatelight] (vstatic) {volume\\\scriptsize static};
+  \node[svc, below=1.5cm of web, fill=slatelight] (vmedia) {volume\\\scriptsize media};
+  \node[db, below=1.5cm of db, draw=sky] (vpg) {volume\\\scriptsize pgdata};
+
+  \draw[flow] (cli) -- (nginx);
+  \draw[flow] (nginx) -- node[above, font=\tiny, text=slate]{proxy} (web);
+  \draw[flow] (web) -- node[above, font=\tiny, text=slate]{SQL} (db);
+  \draw[flow, dashed] (nginx) -- (vstatic);
+  \draw[flow, dashed] (web) -- (vmedia);
+  \draw[flow, dashed] (nginx) |- (vmedia);
+  \draw[flow, dashed] (db) -- (vpg);
+
+  % nested boundaries: Docker Compose inside EC2 inside AWS
+  \begin{scope}[on background layer]
+    \node[draw=indigo, dashed, rounded corners=6pt, line width=1pt,
+          fit=(nginx)(web)(db)(vstatic)(vmedia)(vpg),
+          inner sep=12pt, label={[text=indigo, font=\small\bfseries]north:Docker Compose}] (compose) {};
+    \node[draw=sky, rounded corners=6pt, line width=1pt,
+          fit=(compose), inner sep=10pt,
+          label={[text=sky, font=\small\bfseries]north:EC2 · Ubuntu · Security Group [22, 80]}] (ec2) {};
+    \node[draw=amber, rounded corners=6pt, line width=1pt,
+          fit=(cli)(ec2), inner sep=10pt,
+          label={[text=amber, font=\small\bfseries]north:AWS Cloud}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Architecture de déploiement sur AWS EC2 : Nginx $\rightarrow$ Gunicorn/Django $\rightarrow$ PostgreSQL, orchestrés par Docker Compose, avec volumes persistants.}
+\label{fig:deploy}
+\end{figure}
+
+\subsection*{Rôle de Nginx}
+Nginx termine le trafic HTTP sur le port 80 et joue deux rôles : servir
+directement les fichiers \emph{statiques} (\texttt{/static/}) et \emph{médias}
+(\texttt{/media/}) avec mise en cache, et faire office de \emph{reverse proxy}
+vers Gunicorn (port 8000) en transmettant les en-têtes
+\texttt{X-Forwarded-*}. La taille maximale des envois est limitée
+(\texttt{client\_max\_body\_size 10M}).
+
+\begin{lstlisting}[caption={Extrait de la configuration Nginx (\texttt{nginx/nginx.conf}).}]
+upstream incidentops { server web:8000; }
+
+server {
+    listen 80;
+    server_name _;
+    client_max_body_size 10M;
+
+    location /static/ { alias /app/staticfiles/; expires 30d; }
+    location /media/  { alias /app/media/;       expires 7d;  }
+
+    location / {
+        proxy_pass http://incidentops;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+\end{lstlisting}
+
+\subsection*{Construction de l'image et démarrage}
+L'image est définie par un \texttt{Dockerfile} basé sur
+\texttt{python:3.11-slim} : installation des dépendances système (psycopg2,
+Pillow) et Python, collecte des fichiers statiques au \emph{build}, entraînement
+initial des modèles IA, et création d'un utilisateur \emph{non-root}. Au
+démarrage du conteneur, \texttt{entrypoint.sh} attend la base, applique les
+migrations, (re)collecte les statiques, (ré)entraîne l'IA, puis lance Gunicorn.
+
+\begin{lstlisting}[caption={Extrait du fichier \texttt{.env} (production sur EC2).}]
+DEBUG=False
+SECRET_KEY=<cle_longue_et_aleatoire>
+DB_NAME=incidentops_db
+DB_USER=incidentops_user
+DB_PASSWORD=<mot_de_passe>
+DB_HOST=db
+DB_PORT=5432
+ALLOWED_HOSTS=13.51.175.182
+CSRF_TRUSTED_ORIGINS=http://13.51.175.182
+\end{lstlisting}
+
+\section{Pipeline CI/CD (GitHub Actions)}
+Le workflow \texttt{.github/workflows/ci-cd.yml} se déclenche à chaque
+\emph{push} et chaque \emph{pull request} sur \texttt{main}. Un premier job de
+tests et de qualité s'exécute sur un service PostgreSQL réel ; puis — uniquement
+sur \texttt{main} — l'image Docker est construite, publiée sur GHCR et scannée.
+Le déploiement sur EC2 se fait ensuite par \texttt{docker compose pull \&\& up -d}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=8pt and 12pt]
+  \node[svc, fill=ink, text=white, draw=ink] (push) {Push\\\scriptsize main / PR};
+  \node[box, right=of push] (lint) {Lint\\\scriptsize ruff};
+  \node[box, right=of lint] (mig) {Migrations\\\scriptsize PostgreSQL};
+  \node[box, right=of mig] (test) {Tests\\\scriptsize Django};
+  \node[box, right=of test] (chk) {Check\\\scriptsize -{}-deploy};
+  \node[box, below=0.9cm of test, fill=emerald!10, draw=emerald] (build) {Build image\\\scriptsize Docker};
+  \node[svc, left=of build] (ghcr) {Push\\\scriptsize GHCR};
+  \node[box, right=of build, fill=amber!12, draw=amber] (trivy) {Scan Trivy\\\scriptsize HIGH/CRITICAL};
+  \node[svc, below=0.9cm of build, fill=amber!12, draw=amber] (ec2) {Déploiement EC2\\\scriptsize docker compose pull + up};
+
+  \draw[flow] (push) -- (lint);
+  \draw[flow] (lint) -- (mig);
+  \draw[flow] (mig) -- (test);
+  \draw[flow] (test) -- (chk);
+  \draw[flow] (chk.south) -- ++(0,-0.45) -| (build.north)
+        node[midway, above, font=\tiny, text=slate]{si tests OK \& main};
+  \draw[flow] (build) -- (ghcr);
+  \draw[flow] (build) -- (trivy);
+  \draw[flow, dashed] (build) -- (ec2);
+\end{tikzpicture}
+\caption{Pipeline d'intégration et de livraison continues (GitHub Actions), du push au déploiement sur EC2.}
+\label{fig:cicd}
+\end{figure}
+
+\noindent\textbf{Ce que la CI garantit :} aucune régression ne part en
+production, des migrations toujours cohérentes, des tests exécutés sur un
+PostgreSQL réel, une image versionnée et publiée (GHCR, tags \texttt{latest} et
+\texttt{sha}), et les vulnérabilités connues remontées par Trivy.
+
+%==============================================================================
+\chapter{Difficultés et solutions}
+%==============================================================================
+
 \begin{itemize}[leftmargin=1.4em, itemsep=2pt]
   \item \textbf{Démarrage à froid de l'IA} : sans données, les modèles ML
         n'existent pas. Résolu par une baseline par mots-clés et une bascule
@@ -826,25 +880,40 @@ le classifieur IA et le moteur d'affectation.}
   \item \textbf{Sécurité multi-rôles} : garantir qu'un utilisateur ne voie que
         ses tickets. Résolu par un filtrage au niveau du \emph{queryset}
         (\texttt{for\_user}) plutôt que dans chaque vue.
-  \item \textbf{Reproductibilité du déploiement} : harmoniser dev (SQLite) et
-        prod (PostgreSQL). Résolu par une configuration pilotée par variables
+  \item \textbf{Dev SQLite vs prod PostgreSQL} : harmoniser les deux
+        environnements. Résolu par une configuration pilotée par variables
         d'environnement et l'orchestration Docker Compose.
+  \item \textbf{Statiques et médias en conteneur} : les rendre accessibles à
+        Nginx. Résolu par des volumes partagés Nginx $\leftrightarrow$ web et un
+        \texttt{collectstatic} au démarrage.
+  \item \textbf{Reproductibilité du déploiement} : déployer sur EC2 exactement ce
+        qui a été testé. Résolu par une image unique construite en CI et tirée à
+        l'identique depuis GHCR.
 \end{itemize}
 
-\section{Conclusion et perspectives}
+%==============================================================================
+\chapter{Bilan et perspectives}
+%==============================================================================
+
+\section{Bilan}
 IncidentOps Campus couvre le cycle complet d'un incident — déclaration,
 classification automatique par IA, affectation au technicien, traitement,
 commentaires, changements de statut, résolution, fermeture et pilotage par
 tableaux de bord. Le projet démontre la maîtrise de Django, de la conception de
 bases de données, de l'authentification et de la gestion des rôles, de la
-sécurité, de la conteneurisation et de la CI/CD, ainsi que l'intégration d'une
-fonctionnalité intelligente réellement utile.
+sécurité, de la conteneurisation, de la CI/CD et du \textbf{déploiement réel sur
+AWS EC2 derrière Nginx} (\url{http://13.51.175.182/}), ainsi que l'intégration
+d'une fonctionnalité intelligente réellement utile.
 
-\medskip
-\noindent\textbf{Perspectives :} chatbot d'aide à la déclaration, suggestion
-automatique de solution depuis la base de connaissances, détection d'incidents
-similaires ou récurrents, prédiction plus fine du temps de résolution, et
-déploiement continu vers une machine virtuelle.
+\section{Perspectives}
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item chatbot d'aide à la déclaration ;
+  \item suggestion automatique de solution depuis la base de connaissances ;
+  \item détection d'incidents similaires ou récurrents ;
+  \item prédiction plus fine du temps de résolution ;
+  \item HTTPS (Let's Encrypt) et nom de domaine sur l'instance EC2 ;
+  \item déploiement continu automatique vers l'instance après la CI.
+\end{itemize}
 
 \vfill
 \begin{center}

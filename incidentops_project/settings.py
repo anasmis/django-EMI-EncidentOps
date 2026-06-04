@@ -238,14 +238,16 @@ AI_DATASET_PATH = BASE_DIR / "ai_classifier" / "data" / "it_incident_dataset.csv
 # Security hardening (effective when DEBUG=False)
 # ---------------------------------------------------------------------------
 if not DEBUG:
-    SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=False)
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = 31536000
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    SECURE_HSTS_PRELOAD = True
+    HTTPS_ENABLED = env.bool("SECURE_SSL_REDIRECT", default=False)
+    SECURE_SSL_REDIRECT = HTTPS_ENABLED
+    SESSION_COOKIE_SECURE = HTTPS_ENABLED
+    CSRF_COOKIE_SECURE = HTTPS_ENABLED
+    SECURE_HSTS_SECONDS = 31536000 if HTTPS_ENABLED else 0
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = HTTPS_ENABLED
+    SECURE_HSTS_PRELOAD = HTTPS_ENABLED
     SECURE_CONTENT_TYPE_NOSNIFF = True
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    if HTTPS_ENABLED:
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     X_FRAME_OPTIONS = "DENY"
 
 # ---------------------------------------------------------------------------
